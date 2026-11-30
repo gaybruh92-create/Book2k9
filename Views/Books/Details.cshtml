@@ -1,0 +1,137 @@
+@model Bookstore2k9.Models.ViewModels.BookDetailViewModel
+@{
+    var book = Model.Book;
+    ViewData["Title"] = book.Title;
+    var discountPercent = book.OriginalPrice > book.SalePrice && book.OriginalPrice > 0
+        ? (int)Math.Round((book.OriginalPrice - book.SalePrice) / book.OriginalPrice * 100)
+        : 0;
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Index">Tủ sách luyện thi</a></li>
+        @if (book.Category != null)
+        {
+            <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Index" asp-route-categoryId="@book.CategoryId">@book.Category.Name</a></li>
+        }
+        <li class="breadcrumb-item active text-truncate" style="max-width: 260px;">@book.Title</li>
+    </ol>
+</nav>
+
+<div class="bg-white rounded-4 border p-4 p-lg-5 mb-5 shadow-sm">
+    <div class="row g-4 g-lg-5 align-items-start">
+        <div class="col-md-5 col-lg-4">
+            <div class="rounded-4 overflow-hidden border bg-light position-relative shadow-sm">
+                <img src="@(string.IsNullOrWhiteSpace(book.ImageUrl) ? "/images/placeholder-book.svg" : book.ImageUrl)"
+                     alt="@book.Title"
+                     class="img-fluid w-100"
+                     onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                @if (discountPercent > 0)
+                {
+                    <span class="badge bg-danger position-absolute top-0 end-0 m-3 fs-6">Giảm @discountPercent%</span>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-7 col-lg-8">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @if (book.Category != null)
+                {
+                    <a asp-controller="Books" asp-action="Index" asp-route-categoryId="@book.CategoryId" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none px-3 py-2">
+                        <i class="bi @book.Category.IconClass me-1"></i>@book.Category.Name
+                    </a>
+                }
+                <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-2">
+                    <i class="bi bi-bullseye me-1"></i>Mục tiêu: @book.TargetLevel
+                </span>
+                @if (book.IsFeatured)
+                {
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                        <i class="bi bi-fire me-1"></i>Sách bán chạy
+                    </span>
+                }
+            </div>
+
+            <h1 class="h2 fw-bold mb-3">@book.Title</h1>
+
+            <div class="row g-2 mb-4 small">
+                <div class="col-sm-6">
+                    <span class="text-muted">Tác giả / Thầy cô:</span>
+                    <strong class="text-dark ms-1">@book.Author</strong>
+                </div>
+                <div class="col-sm-6">
+                    <span class="text-muted">Nhà xuất bản:</span>
+                    <strong class="text-dark ms-1">@book.Publisher</strong>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-4 bg-light border mb-4">
+                <div class="d-flex align-items-baseline gap-3 flex-wrap">
+                    <span class="display-6 fw-bold text-danger">@book.SalePrice.ToString("N0")đ</span>
+                    @if (book.OriginalPrice > book.SalePrice)
+                    {
+                        <span class="fs-5 text-muted text-decoration-line-through">@book.OriginalPrice.ToString("N0")đ</span>
+                        <span class="badge bg-success-subtle text-success">Tiết kiệm @((book.OriginalPrice - book.SalePrice).ToString("N0"))đ</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold mb-2"><i class="bi bi-card-text text-primary me-2"></i>Mô tả chi tiết nội dung sách</h5>
+                <p class="text-secondary lh-lg mb-0">@book.Description</p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="@book.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent btn-lg rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-bag-check-fill me-2"></i>Đặt mua ngay (Shopee / TikTok Shop)
+                </a>
+                <a asp-controller="Documents" asp-action="Index" asp-route-categoryId="@book.CategoryId" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                    <i class="bi bi-file-earmark-pdf-fill me-2"></i>Xem tài liệu @book.Category?.Name miễn phí
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.RelatedDocuments.Any())
+{
+    <section class="mb-5">
+        <h3 class="h4 fw-bold mb-3"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Tài liệu PDF liên quan nên học kèm</h3>
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            @foreach (var doc in Model.RelatedDocuments)
+            {
+                <div class="col">
+                    <div class="doc-card p-3 d-flex justify-content-between align-items-center gap-3">
+                        <div>
+                            <div class="d-flex gap-2 mb-1">
+                                <span class="badge bg-info-subtle text-info-emphasis">@doc.FileType</span>
+                                <span class="small text-muted"><i class="bi bi-download me-1"></i>@doc.DownloadCount lượt tải</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">@doc.Title</h6>
+                            <p class="small text-muted mb-0">@doc.Description</p>
+                        </div>
+                        <a asp-controller="Documents" asp-action="Download" asp-route-id="@doc.Id" target="_blank" rel="noopener" class="btn btn-primary btn-sm text-nowrap rounded-pill px-3">
+                            <i class="bi bi-download me-1"></i>Tải PDF
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.RelatedBooks.Any())
+{
+    <section>
+        <h3 class="h4 fw-bold mb-3"><i class="bi bi-journals text-primary me-2"></i>Sách cùng môn @book.Category?.Name</h3>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var item in Model.RelatedBooks)
+            {
+                <div class="col">
+                    <partial name="_BookCard" model="item" />
+                </div>
+            }
+        </div>
+    </section>
+}

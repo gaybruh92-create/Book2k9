@@ -1,0 +1,159 @@
+﻿@inject Bookstore2k9.Services.SiteInfoService SiteInfo
+@{
+    var site = await SiteInfo.GetSettingsAsync();
+    var categories = await SiteInfo.GetCategoriesAsync();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @site.SiteName</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-2k9 py-2 shadow-sm">
+            <div class="container">
+                <a class="navbar-brand navbar-brand-2k9 d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-mortarboard-fill text-primary fs-4"></i>
+                    <span>@site.SiteName</span>
+                    <span class="brand-badge">THPT</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse gap-3" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-2k9 @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i>Trang chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-2k9 @(currentController == "Books" ? "active" : "")"
+                               asp-area="" asp-controller="Books" asp-action="Index">
+                                <i class="bi bi-journal-bookmark-fill me-1"></i>Tủ sách luyện thi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-2k9 @(currentController == "Documents" ? "active" : "")"
+                               asp-area="" asp-controller="Documents" asp-action="Index">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i>Kho tài liệu PDF
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-2k9 @(currentController == "Home" && currentAction == "About" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="About">
+                                <i class="bi bi-signpost-split-fill me-1"></i>Lộ trình &amp; Giới thiệu
+                            </a>
+                        </li>
+                    </ul>
+
+                    <form class="d-flex me-lg-2 my-2 my-lg-0" asp-area="" asp-controller="Home" asp-action="Search" method="get" role="search">
+                        <div class="input-group input-group-sm">
+                            <input class="form-control border-primary-subtle" type="search" name="q" value="@ViewBag.Keyword" placeholder="Tìm sách, thầy cô, tài liệu PDF..." aria-label="Tìm kiếm" style="min-width: 220px;" />
+                            <button class="btn btn-primary" type="submit" aria-label="Tìm">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+                            <i class="bi bi-shield-lock me-1"></i>Quản trị
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow-1 py-4">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="footer-2k9 pt-5 pb-4 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-mortarboard-fill text-warning fs-3"></i>
+                        <h5 class="text-white fw-bold mb-0">@site.SiteName</h5>
+                    </div>
+                    <p class="small mb-3">@site.Description</p>
+                    <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary border-opacity-25 small">
+                        <div class="text-warning fw-semibold mb-1"><i class="bi bi-patch-check-fill me-1"></i>Cam kết sách chính hãng 100%</div>
+                        <div class="text-light opacity-75">Đặt qua link Shopee/TikTok Shop chính chủ NXB, hỗ trợ đổi trả và tặng kèm file PDF luyện đề.</div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Môn học luyện thi 2k9</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        @foreach (var cat in categories)
+                        {
+                            <li>
+                                <a asp-area="" asp-controller="Books" asp-action="Index" asp-route-categoryId="@cat.Id">
+                                    <i class="bi @cat.IconClass me-2 text-primary"></i>Tủ sách &amp; Tài liệu @cat.Name
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Liên kết nhanh</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Trang chủ</a></li>
+                        <li><a asp-area="" asp-controller="Books" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Tủ sách luyện thi</a></li>
+                        <li><a asp-area="" asp-controller="Documents" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Kho tài liệu PDF</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="About"><i class="bi bi-chevron-right me-1"></i>Lộ trình ôn thi 2k9</a></li>
+                        <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Khu vực Quản trị</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Hỗ trợ học sinh 2k9</h6>
+                    <ul class="list-unstyled small d-grid gap-2 mb-3">
+                        <li><i class="bi bi-telephone-fill text-warning me-2"></i>Hotline: <strong class="text-white">@site.Hotline</strong></li>
+                        <li><i class="bi bi-envelope-fill text-info me-2"></i>@site.Email</li>
+                        <li><i class="bi bi-geo-alt-fill text-danger me-2"></i>@site.Address</li>
+                    </ul>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="@site.ZaloUrl" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-pill px-3">
+                            <i class="bi bi-chat-dots-fill me-1"></i>Chat Zalo
+                        </a>
+                        <a href="@site.FanpageUrl" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                            <i class="bi bi-facebook me-1"></i>Fanpage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-secondary border-opacity-25 my-4" />
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary gap-2">
+                <div>&copy; 2026 @site.SiteName - Đồng hành cùng sĩ tử 2k9 chinh phục kỳ thi THPT.</div>
+                <div>Thiết kế chuẩn ASP.NET Core MVC &amp; Bootstrap 5</div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 540" width="400" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.32)"/>
+      <stop offset="60%" stop-color="rgba(255,255,255,0.12)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="540" rx="16" fill="url(#bg)"/>
+  <circle cx="340" cy="80" r="110" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="70" cy="470" r="95" fill="rgba(255,255,255,0.07)"/>
+  <rect x="0" y="0" width="28" height="540" rx="4" fill="url(#spine)"/>
+  <rect x="44" y="34" width="136" height="32" rx="16" fill="#fb923c"/>
+  <text x="112" y="55" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">MÔN VẬT LÍ</text>
+  <rect x="276" y="34" width="94" height="32" rx="16" fill="rgba(255,255,255,0.18)"/>
+  <text x="323" y="55" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">THPT 2K9</text>
+  <rect x="44" y="102" width="322" height="236" rx="18" fill="rgba(255,255,255,0.13)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <text x="64" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="#ffffff">SỔ TAY &amp; 50 ĐỀ</text>
+  <text x="64" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="#ffffff">THỰC CHIẾN VẬT LÍ</text>
+  <text x="64" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#fde68a">Chuẩn Cấu Trúc 2k9</text>
+  <rect x="64" y="268" width="196" height="36" rx="10" fill="#ffffff"/>
+  <text x="162" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0c4a6e" text-anchor="middle">Toàn diện 7+ -&gt; 9+</text>
+  <line x1="44" y1="382" x2="366" y2="382" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+  <text x="44" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="rgba(255,255,255,0.8)">BIÊN SOẠN BỞI</text>
+  <text x="44" y="448" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Thầy Vũ Ngọc Anh</text>
+  <rect x="44" y="476" width="322" height="34" rx="8" fill="rgba(0,0,0,0.22)"/>
+  <text x="205" y="498" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle">BOOKSTORE 2K9 • CHUẨN GDPT 2018</text>
+</svg>

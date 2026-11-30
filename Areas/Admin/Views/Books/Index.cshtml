@@ -1,0 +1,132 @@
+@model IEnumerable<Bookstore2k9.Models.Book>
+@{
+    ViewData["Title"] = "Quản lý Sách luyện thi";
+    var categoryId = ViewBag.CategoryId as int?;
+    var keyword = ViewBag.Keyword as string ?? "";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <p class="text-muted small mb-0">Danh sách toàn bộ sách luyện thi — bật/tắt hiển thị và nổi bật ngay từ bảng</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary rounded-pill px-4 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Thêm sách mới
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Lọc theo Môn học</label>
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">-- Tất cả môn học --</option>
+                    @if (ViewBag.Categories is Microsoft.AspNetCore.Mvc.Rendering.SelectList cats)
+                    {
+                        foreach (var c in cats)
+                        {
+                            <option value="@c.Value" selected="@(c.Selected)">@c.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tên sách, tác giả, NXB..." />
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <span class="badge bg-primary-subtle text-primary w-100 py-2">@Model.Count() cuốn</span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3" style="width: 60px;">Ảnh</th>
+                    <th>Thông tin sách</th>
+                    <th>Môn học</th>
+                    <th>Mục tiêu</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="text-center">Hiển thị</th>
+                    <th class="text-center">Nổi bật</th>
+                    <th class="text-end pe-3">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in Model)
+                {
+                    <tr>
+                        <td class="ps-3">
+                            <img src="@(string.IsNullOrWhiteSpace(book.ImageUrl) ? "/images/placeholder-book.svg" : book.ImageUrl)"
+                                 alt="@book.Title"
+                                 class="rounded-2 border"
+                                 style="width: 42px; height: 54px; object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-truncate" style="max-width: 240px;">@book.Title</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">@book.Author &bull; @book.Publisher</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">@book.Category?.Name</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning-subtle text-dark border">@book.TargetLevel</span>
+                        </td>
+                        <td class="text-end fw-bold text-danger">
+                            @book.SalePrice.ToString("N0")đ
+                            @if (book.OriginalPrice > book.SalePrice)
+                            {
+                                <div class="text-muted text-decoration-line-through" style="font-size: 0.75rem; font-weight: 400;">@book.OriginalPrice.ToString("N0")đ</div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="ToggleActive" asp-route-id="@book.Id" method="post">
+                                <button type="submit" class="btn btn-sm border-0 p-0 @(book.IsActive ? "text-success" : "text-secondary")" title="@(book.IsActive ? "Đang hiển thị – bấm để ẩn" : "Đang ẩn – bấm để bật")">
+                                    <i class="bi @(book.IsActive ? "bi-toggle-on fs-5" : "bi-toggle-off fs-5")"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="ToggleFeatured" asp-route-id="@book.Id" method="post">
+                                <button type="submit" class="btn btn-sm border-0 p-0 @(book.IsFeatured ? "text-warning" : "text-secondary")" title="@(book.IsFeatured ? "Nổi bật – bấm để bỏ" : "Chưa nổi bật – bấm để đánh dấu")">
+                                    <i class="bi @(book.IsFeatured ? "bi-fire fs-5" : "bi-fire")"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@book.Id" method="post"
+                                      onsubmit="return confirm('Xóa sách \'@Html.Raw(book.Title.Replace("'", "\\'"))\'? Thao tác không thể khôi phục!');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+                            Không tìm thấy sách nào phù hợp. <a asp-action="Index">Xóa bộ lọc</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

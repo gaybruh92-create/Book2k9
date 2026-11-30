@@ -1,0 +1,30 @@
+@model Bookstore2k9.Models.Category
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label fw-semibold"></label>
+        <input asp-for="Name" class="form-control" placeholder="VD: Toán, Ngữ Văn, Địa Lí..." />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Slug" class="form-label fw-semibold"></label>
+        <input asp-for="Slug" class="form-control" placeholder="Để trống để tự tạo từ tên môn" />
+        <span asp-validation-for="Slug" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IconClass" class="form-label fw-semibold"></label>
+        <div class="input-group">
+            <span class="input-group-text"><i id="iconPreview" class="bi @Model.IconClass"></i></span>
+            <input asp-for="IconClass" class="form-control" placeholder="bi-calculator" oninput="document.getElementById('iconPreview').className='bi ' + (this.value || 'bi-book')" />
+        </div>
+        <div class="form-text">Gợi ý: <code>bi-calculator</code>, <code>bi-lightning-charge</code>, <code>bi-eyedropper</code>, <code>bi-translate</code>, <code>bi-book</code></div>
+        <span asp-validation-for="IconClass" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DisplayOrder" class="form-label fw-semibold"></label>
+        <input asp-for="DisplayOrder" type="number" class="form-control" />
+        <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+    </div>
+</div>

@@ -1,0 +1,141 @@
+@model Bookstore2k9.Models.Book
+@{
+    var isEdit = Model.Id > 0;
+    var currentImageUrl = Model.ImageUrl ?? "/images/placeholder-book.svg";
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+<div class="row g-4">
+    <!-- Cột trái: Ảnh bìa -->
+    <div class="col-lg-3">
+        <label class="form-label fw-semibold small">Ảnh bìa sách</label>
+        <div class="rounded-3 overflow-hidden border bg-light mb-2 text-center" style="aspect-ratio: 3/4; max-height: 280px;">
+            <img id="bookImagePreview"
+                 src="@currentImageUrl"
+                 alt="Ảnh bìa"
+                 class="img-fluid h-100 w-100"
+                 style="object-fit: cover;"
+                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label small fw-semibold">Upload ảnh từ máy tính</label>
+            <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm"
+                   accept=".jpg,.jpeg,.png,.webp,.gif,.svg"
+                   onchange="previewImage(this)" />
+            <div class="form-text">JPG, PNG, WebP, SVG — tối đa 5MB</div>
+        </div>
+
+        <div class="mb-2">
+            <label asp-for="ImageUrl" class="form-label small fw-semibold">Hoặc nhập URL ảnh</label>
+            <input asp-for="ImageUrl" class="form-control form-control-sm" placeholder="https://... hoặc /images/..."
+                   oninput="document.getElementById('bookImagePreview').src = this.value || '/images/placeholder-book.svg'" />
+        </div>
+    </div>
+
+    <!-- Cột phải: Thông tin sách -->
+    <div class="col-lg-9">
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Title" class="form-label fw-semibold"></label>
+                <input asp-for="Title" class="form-control" placeholder="Tên đầy đủ của sách luyện thi..." />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Author" class="form-label fw-semibold"></label>
+                <input asp-for="Author" class="form-control" placeholder="Thầy/Cô biên soạn..." />
+                <span asp-validation-for="Author" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Publisher" class="form-label fw-semibold"></label>
+                <input asp-for="Publisher" class="form-control" placeholder="NXB Giáo Dục..." />
+                <span asp-validation-for="Publisher" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                <select asp-for="CategoryId" asp-items="@ViewBag.Categories" class="form-select">
+                    <option value="">-- Chọn môn học --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="TargetLevel" class="form-label fw-semibold"></label>
+                <input asp-for="TargetLevel" class="form-control" placeholder="VD: Mất gốc -> 8+, Vận dụng cao 9+" list="targetLevelList" />
+                <datalist id="targetLevelList">
+                    <option value="Mất gốc -> 8+" />
+                    <option value="Toàn diện 7+ -> 9+" />
+                    <option value="Vận dụng cao 9+" />
+                </datalist>
+                <span asp-validation-for="TargetLevel" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="OriginalPrice" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <input asp-for="OriginalPrice" type="number" class="form-control" placeholder="220000" min="0" />
+                    <span class="input-group-text">đ</span>
+                </div>
+                <span asp-validation-for="OriginalPrice" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="SalePrice" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <input asp-for="SalePrice" type="number" class="form-control" placeholder="149000" min="0" />
+                    <span class="input-group-text">đ</span>
+                </div>
+                <span asp-validation-for="SalePrice" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold d-block">&nbsp;</label>
+                <div class="d-flex flex-column gap-2">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                        <label asp-for="IsActive" class="form-check-label small fw-semibold">Đang hiển thị</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="IsFeatured" class="form-check-input" role="switch" />
+                        <label asp-for="IsFeatured" class="form-check-label small fw-semibold">Sách nổi bật</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="AffiliateUrl" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-cart-check"></i></span>
+                    <input asp-for="AffiliateUrl" class="form-control" placeholder="https://shopee.vn/..." />
+                </div>
+                <span asp-validation-for="AffiliateUrl" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"
+                          placeholder="Mô tả chi tiết nội dung sách, đối tượng sử dụng, đặc điểm nổi bật..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('bookImagePreview').src = e.target.result;
+                    document.getElementById('ImageUrl').value = '';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

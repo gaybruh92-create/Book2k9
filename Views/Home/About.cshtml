@@ -1,0 +1,69 @@
+@model Bookstore2k9.Models.SiteSetting
+@{
+    ViewData["Title"] = "Lộ trình & Giới thiệu";
+}
+
+<div class="bg-white rounded-4 border p-4 p-lg-5 mb-4 shadow-sm">
+    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">
+        <i class="bi bi-mortarboard-fill me-1"></i>VỀ @Model.SiteName.ToUpper()
+    </span>
+    <h1 class="fw-bold mb-3">Lộ Trình Chọn Sách Ôn Thi THPT Cho Học Sinh 2k9</h1>
+    <p class="lead text-muted mb-4">@Model.Description</p>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="h-100 p-4 rounded-4 bg-primary bg-opacity-10 border border-primary-subtle">
+                <span class="badge bg-primary mb-2">Giai đoạn 1 • Nền tảng</span>
+                <h5 class="fw-bold">Mất gốc &rarr; 8+</h5>
+                <p class="small text-muted mb-0">Ưu tiên các bộ sách Tổng Ôn, Sơ đồ tư duy và Lý thuyết trọng tâm. Kết hợp tải file công thức PDF và sơ đồ phản ứng để nắm chắc 70% kiến thức cơ bản.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="h-100 p-4 rounded-4 bg-warning bg-opacity-10 border border-warning-subtle">
+                <span class="badge bg-warning text-dark mb-2">Giai đoạn 2 • Tăng tốc</span>
+                <h5 class="fw-bold">Toàn diện 7+ &rarr; 9+</h5>
+                <p class="small text-muted mb-0">Luyện chuyên sâu từng chuyên đề theo cấu trúc đề mới (trắc nghiệm 4 lựa chọn, Đúng/Sai, Trả lời ngắn) với sách 25 chuyên đề và Sổ tay thực chiến.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="h-100 p-4 rounded-4 bg-danger bg-opacity-10 border border-danger-subtle">
+                <span class="badge bg-danger mb-2">Giai đoạn 3 • Về đích</span>
+                <h5 class="fw-bold">Vận dụng cao 9+</h5>
+                <p class="small text-muted mb-0">Bấm giờ giải bộ đề thi thử của các Sở GD&amp;ĐT trong Kho tài liệu PDF và rèn kỹ năng phân tích câu hỏi vận dụng cao trong các đầu sách 9+.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="bg-white rounded-4 border p-4 h-100 shadow-sm">
+            <h4 class="fw-bold mb-3"><i class="bi bi-cart-check-fill text-primary me-2"></i>Hướng dẫn đặt sách &amp; tải tài liệu</h4>
+            <ol class="d-grid gap-3 ps-3 mb-0">
+                <li><strong>Tìm sách phù hợp:</strong> Vào mục <em>Tủ sách luyện thi</em>, lọc theo môn học và mục tiêu điểm số hiện tại của bạn.</li>
+                <li><strong>Xem chi tiết nội dung:</strong> Bấm <em>Xem chi tiết</em> để đọc kỹ mô tả, tác giả biên soạn, nhà xuất bản và các tài liệu PDF đi kèm.</li>
+                <li><strong>Đặt mua chính hãng:</strong> Bấm nút <em>Đặt mua ngay</em> để chuyển thẳng sang gian hàng Shopee/TikTok Shop chính hãng, áp dụng mã freeship và ưu đãi.</li>
+                <li><strong>Tải PDF miễn phí:</strong> Vào <em>Kho tài liệu PDF</em>, chọn tài liệu cần ôn và bấm <em>Tải PDF ngay</em> để mở link Google Drive không giới hạn.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="bg-white rounded-4 border p-4 h-100 shadow-sm">
+            <h4 class="fw-bold mb-3"><i class="bi bi-headset text-warning me-2"></i>Liên hệ tư vấn 2k9</h4>
+            <ul class="list-unstyled d-grid gap-2 mb-4">
+                <li><i class="bi bi-telephone-fill text-primary me-2"></i>Hotline: <strong>@Model.Hotline</strong></li>
+                <li><i class="bi bi-envelope-fill text-primary me-2"></i>Email: <strong>@Model.Email</strong></li>
+                <li><i class="bi bi-geo-alt-fill text-primary me-2"></i>Địa chỉ: @Model.Address</li>
+            </ul>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Model.ZaloUrl" target="_blank" rel="noopener" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-chat-dots-fill me-1"></i>Tư vấn qua Zalo
+                </a>
+                <a href="@Model.FanpageUrl" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-facebook me-1"></i>Nhắn tin Fanpage
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

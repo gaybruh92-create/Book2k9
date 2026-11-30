@@ -1,0 +1,133 @@
+@model Bookstore2k9.Areas.Admin.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan hệ thống";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Tổng số môn học</span>
+                <span class="badge bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-grid-fill fs-5"></i></span>
+            </div>
+            <div class="display-6 fw-bold text-primary">@Model.TotalCategories</div>
+            <a asp-controller="Categories" asp-action="Index" class="small text-decoration-none mt-2 d-inline-block">Quản lý môn học &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Sách đang hiển thị / bán</span>
+                <span class="badge bg-warning-subtle text-warning-emphasis p-2 rounded-3"><i class="bi bi-journal-bookmark-fill fs-5"></i></span>
+            </div>
+            <div class="display-6 fw-bold text-warning-emphasis">@Model.ActiveBooksCount <span class="fs-6 text-muted fw-normal">/ @Model.TotalBooksCount</span></div>
+            <a asp-controller="Books" asp-action="Index" class="small text-decoration-none mt-2 d-inline-block">Quản lý sách &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Tổng số tài liệu PDF</span>
+                <span class="badge bg-danger-subtle text-danger p-2 rounded-3"><i class="bi bi-file-earmark-pdf-fill fs-5"></i></span>
+            </div>
+            <div class="display-6 fw-bold text-danger">@Model.TotalDocumentsCount</div>
+            <a asp-controller="Documents" asp-action="Index" class="small text-decoration-none mt-2 d-inline-block">Quản lý tài liệu &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Tổng lượt tải tài liệu</span>
+                <span class="badge bg-success-subtle text-success p-2 rounded-3"><i class="bi bi-cloud-arrow-down-fill fs-5"></i></span>
+            </div>
+            <div class="display-6 fw-bold text-success">@Model.TotalDownloads.ToString("N0")</div>
+            <span class="small text-muted mt-2 d-inline-block">Cập nhật tự động khi bấm tải</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-journal-plus text-primary me-2"></i>Sách mới thêm gần đây</h6>
+                <a asp-controller="Books" asp-action="Create" class="btn btn-primary btn-sm">+ Thêm sách</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sách</th>
+                            <th>Môn</th>
+                            <th>Giá ưu đãi</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var book in Model.RecentBooks)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-truncate" style="max-width: 220px;">@book.Title</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">@book.Author</div>
+                                </td>
+                                <td><span class="badge bg-primary-subtle text-primary">@book.Category?.Name</span></td>
+                                <td class="fw-bold text-danger">@book.SalePrice.ToString("N0")đ</td>
+                                <td>
+                                    @if (book.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success">Hiển thị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary">Đang ẩn</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-plus text-danger me-2"></i>Tài liệu PDF mới thêm gần đây</h6>
+                <a asp-controller="Documents" asp-action="Create" class="btn btn-outline-primary btn-sm">+ Thêm tài liệu</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tài liệu</th>
+                            <th>Môn</th>
+                            <th>Loại</th>
+                            <th>Lượt tải</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model.RecentDocuments)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-truncate" style="max-width: 220px;">@doc.Title</div>
+                                    <div class="text-muted text-truncate" style="max-width: 220px; font-size: 0.75rem;">
+                                        @(doc.RecommendedBook != null ? $"Kèm: {doc.RecommendedBook.Title}" : "Chưa gắn sách")
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-primary-subtle text-primary">@doc.Category?.Name</span></td>
+                                <td><span class="badge bg-info-subtle text-info-emphasis">@doc.FileType</span></td>
+                                <td class="fw-bold">@doc.DownloadCount.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

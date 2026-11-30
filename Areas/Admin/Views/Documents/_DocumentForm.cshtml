@@ -1,0 +1,69 @@
+@model Bookstore2k9.Models.Document
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Title" class="form-label fw-semibold"></label>
+        <input asp-for="Title" class="form-control" placeholder="Tên tài liệu PDF / bộ đề thi thử..." />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+        <select asp-for="CategoryId" asp-items="@ViewBag.Categories" class="form-select">
+            <option value="">-- Chọn môn học --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="FileType" class="form-label fw-semibold"></label>
+        <input asp-for="FileType" class="form-control" placeholder="PDF / Đề thi thử / Sơ đồ tư duy" list="fileTypeList" />
+        <datalist id="fileTypeList">
+            <option value="PDF" />
+            <option value="Đề thi thử" />
+            <option value="Sơ đồ tư duy" />
+            <option value="Tóm tắt lý thuyết" />
+            <option value="Bài tập chuyên đề" />
+        </datalist>
+        <span asp-validation-for="FileType" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="RecommendedBookId" class="form-label fw-semibold"></label>
+        <select asp-for="RecommendedBookId" asp-items="@ViewBag.Books" class="form-select">
+            <option value="">-- Không gắn sách --</option>
+        </select>
+        <div class="form-text">Chọn sách luyện thi gợi ý đi kèm tài liệu này</div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="DriveUrl" class="form-label fw-semibold"></label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-cloud-arrow-down"></i></span>
+            <input asp-for="DriveUrl" class="form-control" placeholder="https://drive.google.com/..." />
+        </div>
+        <span asp-validation-for="DriveUrl" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"
+                  placeholder="Mô tả nội dung tài liệu, số trang, chuyên đề bao gồm..."></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="DownloadCount" class="form-label fw-semibold"></label>
+        <input asp-for="DownloadCount" type="number" class="form-control" min="0" />
+        <div class="form-text">Số lượt tải hiển thị (tự động tăng khi người dùng tải)</div>
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end pb-1">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" role="switch" />
+            <label asp-for="IsActive" class="form-check-label fw-semibold">Hiển thị tài liệu</label>
+        </div>
+    </div>
+</div>

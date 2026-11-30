@@ -1,0 +1,120 @@
+@model Bookstore2k9.Models.ViewModels.DocumentListViewModel
+@{
+    ViewData["Title"] = "Kho tài liệu PDF ôn thi miễn phí";
+}
+
+<div class="bg-white rounded-4 border p-4 mb-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Kho Tài Liệu PDF Ôn Thi THPT 2k9</h1>
+            <p class="text-muted small mb-0">Tổng hợp công thức, sơ đồ tư duy và đề thi thử miễn phí kèm sách gợi ý giúp học hiệu quả hơn</p>
+        </div>
+        <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-2">@Model.Documents.Count tài liệu</span>
+    </div>
+
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Môn học</label>
+            <select name="categoryId" class="form-select">
+                <option value="">-- Tất cả môn học --</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Loại tài liệu</label>
+            <select name="fileType" class="form-select">
+                <option value="">-- Tất cả loại --</option>
+                @foreach (var type in Model.FileTypes)
+                {
+                    <option value="@type" selected="@(Model.FileType == type)">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Tìm kiếm tài liệu</label>
+            <div class="input-group">
+                <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Nhập tên tài liệu, chuyên đề..." />
+                <button type="submit" class="btn btn-primary fw-semibold">
+                    <i class="bi bi-search me-1"></i>Tìm kiếm
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary" title="Đặt lại">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (Model.Documents.Any())
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var doc in Model.Documents)
+        {
+            <div class="col">
+                <div class="doc-card p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div class="d-flex flex-wrap gap-1">
+                            @if (doc.Category != null)
+                            {
+                                <span class="badge bg-primary-subtle text-primary">
+                                    <i class="bi @doc.Category.IconClass me-1"></i>@doc.Category.Name
+                                </span>
+                            }
+                            <span class="badge bg-info-subtle text-info-emphasis">@doc.FileType</span>
+                        </div>
+                        <span class="small text-muted text-nowrap">
+                            <i class="bi bi-download me-1"></i>@doc.DownloadCount.ToString("N0") lượt
+                        </span>
+                    </div>
+
+                    <h5 class="h6 fw-bold mb-2">@doc.Title</h5>
+                    <p class="small text-muted mb-3 flex-grow-1">@doc.Description</p>
+
+                    @if (doc.RecommendedBook != null)
+                    {
+                        <div class="doc-rec-book mb-3 d-flex align-items-center gap-3">
+                            <img src="@(string.IsNullOrWhiteSpace(doc.RecommendedBook.ImageUrl) ? "/images/placeholder-book.svg" : doc.RecommendedBook.ImageUrl)"
+                                 alt="@doc.RecommendedBook.Title"
+                                 class="rounded"
+                                 style="width: 46px; height: 60px; object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                            <div class="overflow-hidden">
+                                <div class="text-muted fw-semibold" style="font-size: 0.72rem;">
+                                    <i class="bi bi-bookmark-star-fill text-warning me-1"></i>SÁCH GỢI Ý ĐI KÈM
+                                </div>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@doc.RecommendedBook.Id" class="small fw-bold text-decoration-none text-dark d-block text-truncate">
+                                    @doc.RecommendedBook.Title
+                                </a>
+                                <div class="small fw-bold text-danger">@doc.RecommendedBook.SalePrice.ToString("N0")đ</div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <a asp-action="Download" asp-route-id="@doc.Id" target="_blank" rel="noopener" class="btn btn-primary btn-sm flex-fill fw-semibold">
+                            <i class="bi bi-cloud-arrow-down-fill me-1"></i>Tải Drive miễn phí
+                        </a>
+                        @if (doc.RecommendedBook != null)
+                        {
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@doc.RecommendedBook.Id" class="btn btn-outline-primary btn-sm">
+                                Xem sách
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
+        <i class="bi bi-file-earmark-x fs-1 text-muted d-block mb-3"></i>
+        <h5 class="fw-bold">Chưa có tài liệu phù hợp</h5>
+        <p class="text-muted small mb-3">Thử chọn môn học khác hoặc xóa từ khóa tìm kiếm để xem toàn bộ kho tài liệu.</p>
+        <a asp-action="Index" class="btn btn-primary rounded-pill px-4">Xem tất cả tài liệu</a>
+    </div>
+}

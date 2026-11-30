@@ -1,0 +1,63 @@
+@model IEnumerable<Bookstore2k9.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý Môn học";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="text-muted small mb-0">Quản lý danh sách môn học ôn thi THPT 2k9 (không thể xóa môn học đang có sách hoặc tài liệu)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary rounded-pill px-4 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Thêm môn học
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Thứ tự</th>
+                    <th>Môn học</th>
+                    <th>Slug</th>
+                    <th>Icon</th>
+                    <th class="text-center">Số sách</th>
+                    <th class="text-center">Số tài liệu</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="ps-4 fw-bold">@item.DisplayOrder</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">
+                                    <i class="bi @item.IconClass"></i>
+                                </span>
+                                <span class="fw-semibold">@item.Name</span>
+                            </div>
+                        </td>
+                        <td><code>@item.Slug</code></td>
+                        <td class="small text-muted"><code>@item.IconClass</code></td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">@item.Books.Count</span></td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">@item.Documents.Count</span></td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil-square"></i> Sửa
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Bạn chắc chắn muốn xóa môn học @item.Name?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

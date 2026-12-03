@@ -115,10 +115,11 @@ public class CategoriesController : Controller
 
         var bookCount = await _context.Books.CountAsync(b => b.CategoryId == id);
         var docCount = await _context.Documents.CountAsync(d => d.CategoryId == id);
+        var usedBookCount = await _context.UsedBooks.CountAsync(u => u.CategoryId == id);
 
-        if (bookCount > 0 || docCount > 0)
+        if (bookCount > 0 || docCount > 0 || usedBookCount > 0)
         {
-            TempData["Error"] = $"Không thể xóa môn học \"{category.Name}\" vì đang có {bookCount} sách và {docCount} tài liệu liên kết. Vui lòng chuyển hoặc xóa chúng trước.";
+            TempData["Error"] = $"Không thể xóa môn học \"{category.Name}\" vì đang có {bookCount} sách, {docCount} tài liệu và {usedBookCount} sách cũ liên kết. Vui lòng chuyển hoặc xóa chúng trước.";
             return RedirectToAction(nameof(Index));
         }
 

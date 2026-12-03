@@ -98,6 +98,12 @@
                         <i class="bi bi-file-earmark-pdf-fill"></i> Quản lý Tài liệu PDF
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "UsedBooks" ? "active" : "")"
+                       asp-area="Admin" asp-controller="UsedBooks" asp-action="Index">
+                        <i class="bi bi-recycle"></i> Quản lý Sách cũ
+                    </a>
+                </li>
             </ul>
 
             <div class="pt-3 border-top border-secondary border-opacity-25 d-grid gap-2">
@@ -123,6 +129,7 @@
                 <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="Categories" asp-action="Index"><i class="bi bi-grid-fill me-2"></i>Quản lý Môn học</a>
                 <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="Books" asp-action="Index"><i class="bi bi-journal-bookmark-fill me-2"></i>Quản lý Sách</a>
                 <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="Documents" asp-action="Index"><i class="bi bi-file-earmark-pdf-fill me-2"></i>Quản lý Tài liệu PDF</a>
+                <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="UsedBooks" asp-action="Index"><i class="bi bi-recycle me-2"></i>Quản lý Sách cũ</a>
                 <hr />
                 <a class="btn btn-primary text-start" asp-area="" asp-controller="Home" asp-action="Index" target="_blank"><i class="bi bi-house me-2"></i>Trang người dùng</a>
                 <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">

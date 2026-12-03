@@ -38,16 +38,79 @@ body {
 
 .nav-link-2k9 {
     font-weight: 600;
+    font-size: 0.92rem;
     color: #334155 !important;
-    padding: 0.5rem 0.9rem !important;
-    border-radius: 0.5rem;
+    padding: 0.45rem 0.68rem !important;
+    border-radius: 0.55rem;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .nav-link-2k9:hover,
 .nav-link-2k9.active {
     color: var(--bs2k9-primary) !important;
     background-color: #eff6ff;
+}
+
+.badge-pass-re {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.22rem 0.48rem;
+    line-height: 1;
+}
+
+.navbar-search-group {
+    width: 210px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.navbar-search-group:focus-within {
+    border-color: var(--bs2k9-primary);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.12);
+}
+
+.navbar-search-group .form-control {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0.38rem 0.65rem 0.38rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.navbar-search-group .form-control:focus {
+    box-shadow: none;
+    background: transparent;
+}
+
+.navbar-search-group .btn-search-2k9 {
+    border: 0;
+    border-radius: 0 999px 999px 0 !important;
+    background-color: var(--bs2k9-primary);
+    color: #ffffff;
+    padding: 0.38rem 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.navbar-search-group .btn-search-2k9:hover {
+    background-color: var(--bs2k9-primary-dark);
+    color: #ffffff;
+}
+
+@media (max-width: 1199.98px) {
+    .navbar-search-group {
+        width: 100%;
+        max-width: 380px;
+    }
 }
 
 .hero-2k9 {

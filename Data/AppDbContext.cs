@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Document> Documents => Set<Document>();
+    public DbSet<UsedBook> UsedBooks => Set<UsedBook>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -45,6 +46,17 @@ public class AppDbContext : DbContext
                 .WithMany(b => b.RecommendedDocuments)
                 .HasForeignKey(d => d.RecommendedBookId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<UsedBook>(entity =>
+        {
+            entity.Property(u => u.OriginalPrice).HasColumnType("decimal(18,0)");
+            entity.Property(u => u.SalePrice).HasColumnType("decimal(18,0)");
+
+            entity.HasOne(u => u.Category)
+                .WithMany(c => c.UsedBooks)
+                .HasForeignKey(u => u.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

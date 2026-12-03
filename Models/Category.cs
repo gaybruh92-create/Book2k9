@@ -28,4 +28,5 @@ public class Category
 
     public ICollection<Book> Books { get; set; } = new List<Book>();
     public ICollection<Document> Documents { get; set; } = new List<Document>();
+    public ICollection<UsedBook> UsedBooks { get; set; } = new List<UsedBook>();
 }

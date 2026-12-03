@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 540" width="400" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="540" rx="16" fill="url(#bg)"/>
+  <rect x="0" y="0" width="24" height="540" fill="rgba(0,0,0,0.28)"/>
+  <rect x="42" y="34" width="140" height="32" rx="16" fill="#16a34a"/>
+  <text x="112" y="55" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">PASS RẺ • VẬT LÍ</text>
+  <rect x="42" y="106" width="324" height="240" rx="18" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+  <text x="64" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff">SỔ TAY &amp; 50 ĐỀ</text>
+  <text x="64" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff">THỰC CHIẾN VẬT LÍ</text>
+  <rect x="64" y="242" width="240" height="36" rx="10" fill="#fef3c7"/>
+  <text x="184" y="265" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">Mới 90% • Note bút chì</text>
+  <text x="64" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="800" fill="#86efac">Pass 85.000đ</text>
+  <rect x="42" y="458" width="324" height="44" rx="10" fill="rgba(0,0,0,0.24)"/>
+  <text x="204" y="485" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle">BOOKSTORE 2K9 • GÓC SÁCH CŨ</text>
+</svg>

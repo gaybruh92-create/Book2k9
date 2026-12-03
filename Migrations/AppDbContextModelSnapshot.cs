@@ -236,6 +236,60 @@ namespace Bookstore2k9.Migrations
                     b.ToTable("SiteSettings");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.UsedBook", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("ContactLink")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsSold")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("OriginalPrice")
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<decimal>("SalePrice")
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("UsedBooks");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.Book", b =>
                 {
                     b.HasOne("Bookstore2k9.Models.Category", "Category")
@@ -265,6 +319,17 @@ namespace Bookstore2k9.Migrations
                     b.Navigation("RecommendedBook");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.UsedBook", b =>
+                {
+                    b.HasOne("Bookstore2k9.Models.Category", "Category")
+                        .WithMany("UsedBooks")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.Book", b =>
                 {
                     b.Navigation("RecommendedDocuments");
@@ -275,6 +340,8 @@ namespace Bookstore2k9.Migrations
                     b.Navigation("Books");
 
                     b.Navigation("Documents");
+
+                    b.Navigation("UsedBooks");
                 });
 #pragma warning restore 612, 618
         }

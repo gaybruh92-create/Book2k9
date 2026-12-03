@@ -20,9 +20,9 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg navbar-2k9 py-2 shadow-sm">
+        <nav class="navbar navbar-expand-xl navbar-2k9 py-2 shadow-sm">
             <div class="container">
-                <a class="navbar-brand navbar-brand-2k9 d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand navbar-brand-2k9 d-flex align-items-center text-nowrap flex-shrink-0 gap-2 me-xl-3" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-mortarboard-fill text-primary fs-4"></i>
                     <span>@site.SiteName</span>
                     <span class="brand-badge">THPT</span>
@@ -32,45 +32,57 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse gap-3" id="mainNavbar">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                <div class="collapse navbar-collapse align-items-xl-center gap-2 gap-xl-3" id="mainNavbar">
+                    <ul class="navbar-nav align-items-xl-center me-auto mb-2 mb-xl-0 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link nav-link-2k9 @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                            <a class="nav-link nav-link-2k9 d-flex align-items-center text-nowrap gap-1 @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
                                asp-area="" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-door me-1"></i>Trang chủ
+                                <i class="bi bi-house-door"></i>
+                                <span>Trang chủ</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-2k9 @(currentController == "Books" ? "active" : "")"
+                            <a class="nav-link nav-link-2k9 d-flex align-items-center text-nowrap gap-1 @(currentController == "Books" ? "active" : "")"
                                asp-area="" asp-controller="Books" asp-action="Index">
-                                <i class="bi bi-journal-bookmark-fill me-1"></i>Tủ sách luyện thi
+                                <i class="bi bi-journal-bookmark-fill"></i>
+                                <span>Tủ sách luyện thi</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-2k9 @(currentController == "Documents" ? "active" : "")"
+                            <a class="nav-link nav-link-2k9 d-flex align-items-center text-nowrap gap-1 @(currentController == "Documents" ? "active" : "")"
                                asp-area="" asp-controller="Documents" asp-action="Index">
-                                <i class="bi bi-file-earmark-pdf-fill me-1"></i>Kho tài liệu PDF
+                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                                <span>Kho tài liệu PDF</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-2k9 @(currentController == "Home" && currentAction == "About" ? "active" : "")"
+                            <a class="nav-link nav-link-2k9 d-flex align-items-center text-nowrap gap-1 @(currentController == "UsedBooks" ? "active" : "")"
+                               asp-area="" asp-controller="UsedBooks" asp-action="Index">
+                                <i class="bi bi-book-half text-success"></i>
+                                <span>Sách cũ</span>
+                                <span class="badge rounded-pill badge-pass-re ms-1">Pass rẻ</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-2k9 d-flex align-items-center text-nowrap gap-1 @(currentController == "Home" && currentAction == "About" ? "active" : "")"
                                asp-area="" asp-controller="Home" asp-action="About">
-                                <i class="bi bi-signpost-split-fill me-1"></i>Lộ trình &amp; Giới thiệu
+                                <i class="bi bi-signpost-split-fill"></i>
+                                <span>Lộ trình</span>
                             </a>
                         </li>
                     </ul>
 
-                    <form class="d-flex me-lg-2 my-2 my-lg-0" asp-area="" asp-controller="Home" asp-action="Search" method="get" role="search">
-                        <div class="input-group input-group-sm">
-                            <input class="form-control border-primary-subtle" type="search" name="q" value="@ViewBag.Keyword" placeholder="Tìm sách, thầy cô, tài liệu PDF..." aria-label="Tìm kiếm" style="min-width: 220px;" />
-                            <button class="btn btn-primary" type="submit" aria-label="Tìm">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </form>
+                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 flex-shrink-0">
+                        <form class="d-flex align-items-center flex-shrink-0 my-1 my-xl-0" asp-area="" asp-controller="Home" asp-action="Search" method="get" role="search">
+                            <div class="input-group input-group-sm flex-nowrap navbar-search-group">
+                                <input class="form-control shadow-none" type="search" name="q" value="@ViewBag.Keyword" placeholder="Tìm sách, tài liệu..." aria-label="Tìm kiếm" />
+                                <button class="btn btn-search-2k9" type="submit" aria-label="Tìm">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </form>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0">
                             <i class="bi bi-shield-lock me-1"></i>Quản trị
                         </a>
                     </div>
@@ -120,6 +132,7 @@
                         <li><a asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Trang chủ</a></li>
                         <li><a asp-area="" asp-controller="Books" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Tủ sách luyện thi</a></li>
                         <li><a asp-area="" asp-controller="Documents" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Kho tài liệu PDF</a></li>
+                        <li><a asp-area="" asp-controller="UsedBooks" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Sách cũ Pass rẻ</a></li>
                         <li><a asp-area="" asp-controller="Home" asp-action="About"><i class="bi bi-chevron-right me-1"></i>Lộ trình ôn thi 2k9</a></li>
                         <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Khu vực Quản trị</a></li>
                     </ul>

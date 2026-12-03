@@ -1,0 +1,137 @@
+@model IEnumerable<Bookstore2k9.Models.UsedBook>
+@{
+    ViewData["Title"] = "Quản lý Sách cũ";
+    var categoryId = ViewBag.CategoryId as int?;
+    var status = ViewBag.Status as string ?? "";
+    var keyword = ViewBag.Keyword as string ?? "";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <p class="text-muted small mb-0">Quản lý danh sách sách luyện thi cũ pass lại — bật/tắt nhanh trạng thái Còn hàng / Đã bán</p>
+    <a asp-action="Create" class="btn btn-primary rounded-pill px-4 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Đăng bán sách cũ
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Môn học</label>
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">-- Tất cả môn --</option>
+                    @if (ViewBag.Categories is Microsoft.AspNetCore.Mvc.Rendering.SelectList cats)
+                    {
+                        foreach (var c in cats)
+                        {
+                            <option value="@c.Value" selected="@(c.Selected)">@c.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="available" selected="@(status == "available")">Còn hàng</option>
+                    <option value="sold" selected="@(status == "sold")">Đã bán</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" name="keyword" value="@keyword" class="form-control" placeholder="Tên sách, tình trạng..." />
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <span class="badge bg-success-subtle text-success w-100 py-2">@Model.Count() cuốn</span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3" style="width: 60px;">Ảnh</th>
+                    <th>Tên sách</th>
+                    <th>Môn học</th>
+                    <th>Tình trạng</th>
+                    <th class="text-end">Giá bìa / Giá pass</th>
+                    <th class="text-center">Còn hàng / Đã bán</th>
+                    <th class="text-end pe-3">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="@(item.IsSold ? "table-light text-muted" : "")">
+                        <td class="ps-3">
+                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/placeholder-book.svg" : item.ImageUrl)"
+                                 alt="@item.Title"
+                                 class="rounded-2 border @(item.IsSold ? "opacity-50" : "")"
+                                 style="width: 42px; height: 54px; object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-truncate" style="max-width: 240px;">@item.Title</div>
+                            <a href="@item.ContactLink" target="_blank" rel="noopener" class="text-muted text-decoration-none" style="font-size: 0.75rem;">
+                                <i class="bi bi-chat-dots me-1"></i>Link liên hệ
+                            </a>
+                        </td>
+                        <td><span class="badge bg-primary-subtle text-primary">@item.Category?.Name</span></td>
+                        <td><span class="badge bg-warning-subtle text-dark border">@item.Condition</span></td>
+                        <td class="text-end">
+                            <div class="fw-bold text-success">@item.SalePrice.ToString("N0")đ</div>
+                            @if (item.OriginalPrice > item.SalePrice)
+                            {
+                                <div class="text-muted text-decoration-line-through" style="font-size: 0.75rem;">@item.OriginalPrice.ToString("N0")đ</div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="ToggleSold" asp-route-id="@item.Id" method="post" class="d-inline-flex align-items-center gap-1">
+                                <input type="hidden" name="categoryId" value="@categoryId" />
+                                <input type="hidden" name="status" value="@status" />
+                                <input type="hidden" name="keyword" value="@keyword" />
+                                <button type="submit"
+                                        class="btn btn-sm border-0 p-0 d-inline-flex align-items-center gap-1 @(item.IsSold ? "text-secondary" : "text-success")"
+                                        title="@(item.IsSold ? "Đã bán – bấm để mở lại Còn hàng" : "Còn hàng – bấm để đánh dấu Đã bán")">
+                                    <i class="bi @(item.IsSold ? "bi-toggle-off fs-5" : "bi-toggle-on fs-5")"></i>
+                                    <span class="badge @(item.IsSold ? "bg-secondary-subtle text-secondary" : "bg-success-subtle text-success")">
+                                        @(item.IsSold ? "Đã bán" : "Còn hàng")
+                                    </span>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm" title="Chỉnh sửa">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                      onsubmit="return confirm('Xóa sách cũ này? Thao tác không thể khôi phục!');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-recycle fs-1 d-block mb-2"></i>
+                            Chưa có sách cũ nào phù hợp. <a asp-action="Index">Xóa bộ lọc</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

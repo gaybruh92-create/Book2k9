@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Quản trị Bookstore 2k9</title>
+    <title>@ViewData["Title"] - Quản trị Bookstore</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -54,6 +54,9 @@
             border-radius: 1rem;
             background: #ffffff;
         }
+        .validation-summary-valid {
+            display: none !important;
+        }
         @@media (max-width: 991.98px) {
             .admin-sidebar {
                 display: none;
@@ -68,7 +71,7 @@
             <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
                 <i class="bi bi-mortarboard-fill text-warning fs-4"></i>
                 <div>
-                    <div class="fw-bold lh-1">Bookstore 2k9</div>
+                    <div class="fw-bold lh-1 d-flex align-items-center gap-1">Bookstore <span class="badge bg-warning text-dark" style="font-size: 0.6rem;">THPT</span></div>
                     <small class="text-secondary" style="font-size: 0.72rem;">Admin Dashboard</small>
                 </div>
             </a>
@@ -104,6 +107,12 @@
                         <i class="bi bi-recycle"></i> Quản lý Sách cũ
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Settings" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Settings" asp-action="Index">
+                        <i class="bi bi-qr-code-scan"></i> Cài đặt Liên hệ &amp; QR
+                    </a>
+                </li>
             </ul>
 
             <div class="pt-3 border-top border-secondary border-opacity-25 d-grid gap-2">
@@ -121,7 +130,7 @@
         <!-- Offcanvas Sidebar Mobile -->
         <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="adminMobileMenu">
             <div class="offcanvas-header border-bottom border-secondary">
-                <h5 class="offcanvas-title fw-bold"><i class="bi bi-mortarboard-fill text-warning me-2"></i>Bookstore 2k9</h5>
+                <h5 class="offcanvas-title fw-bold"><i class="bi bi-mortarboard-fill text-warning me-2"></i>Bookstore <span class="badge bg-warning text-dark ms-1" style="font-size: 0.65rem;">THPT</span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
             </div>
             <div class="offcanvas-body d-flex flex-column gap-2">
@@ -130,6 +139,7 @@
                 <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="Books" asp-action="Index"><i class="bi bi-journal-bookmark-fill me-2"></i>Quản lý Sách</a>
                 <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="Documents" asp-action="Index"><i class="bi bi-file-earmark-pdf-fill me-2"></i>Quản lý Tài liệu PDF</a>
                 <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="UsedBooks" asp-action="Index"><i class="bi bi-recycle me-2"></i>Quản lý Sách cũ</a>
+                <a class="btn btn-outline-light text-start" asp-area="Admin" asp-controller="Settings" asp-action="Index"><i class="bi bi-qr-code-scan me-2"></i>Cài đặt Liên hệ &amp; QR</a>
                 <hr />
                 <a class="btn btn-primary text-start" asp-area="" asp-controller="Home" asp-action="Index" target="_blank"><i class="bi bi-house me-2"></i>Trang người dùng</a>
                 <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">

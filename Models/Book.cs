@@ -34,6 +34,22 @@ public class Book
     [Display(Name = "Mục tiêu điểm")]
     public string TargetLevel { get; set; } = string.Empty;
 
+    [StringLength(500)]
+    [Display(Name = "Phù hợp với đối tượng (Nên mua nếu)")]
+    public string TargetAudience { get; set; } = string.Empty;
+
+    [StringLength(500)]
+    [Display(Name = "Ai không nên mua (Không nên mua nếu)")]
+    public string NotSuitableFor { get; set; } = string.Empty;
+
+    [StringLength(500)]
+    [Display(Name = "Link đọc thử mục lục (PDF / Drive)")]
+    public string? PreviewUrl { get; set; }
+
+    [Range(0.0, 5.0, ErrorMessage = "Điểm đánh giá từ 0.0 đến 5.0")]
+    [Display(Name = "Điểm đánh giá (0 - 5)")]
+    public double RatingScore { get; set; } = 4.8;
+
     [Required(ErrorMessage = "Vui lòng nhập giá bìa")]
     [Range(0, 10000000, ErrorMessage = "Giá bìa không hợp lệ")]
     [Column(TypeName = "decimal(18,0)")]
@@ -45,6 +61,10 @@ public class Book
     [Column(TypeName = "decimal(18,0)")]
     [Display(Name = "Giá ưu đãi")]
     public decimal SalePrice { get; set; }
+
+    [Range(0, 10000, ErrorMessage = "Số lượng tồn kho từ 0 đến 10.000")]
+    [Display(Name = "Số lượng tồn kho")]
+    public int StockQuantity { get; set; } = 50;
 
     [StringLength(500)]
     [Display(Name = "Ảnh bìa")]
@@ -71,4 +91,5 @@ public class Book
     public Category? Category { get; set; }
 
     public ICollection<Document> RecommendedDocuments { get; set; } = new List<Document>();
+    public ICollection<BookPreviewPage> PreviewPages { get; set; } = new List<BookPreviewPage>();
 }

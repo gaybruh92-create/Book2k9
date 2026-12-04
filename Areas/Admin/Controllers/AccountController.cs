@@ -26,7 +26,14 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
         }
 
-        return View(new LoginViewModel { ReturnUrl = returnUrl });
+        return View("Login", new LoginViewModel { ReturnUrl = returnUrl });
+    }
+
+    [AllowAnonymous]
+    [HttpGet("/Admin/Login")]
+    public IActionResult LoginShortcut(string? returnUrl = null)
+    {
+        return Login(returnUrl);
     }
 
     [AllowAnonymous]

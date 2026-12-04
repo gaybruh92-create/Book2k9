@@ -4,8 +4,9 @@
 }
 
 <div class="bg-white rounded-4 border p-4 p-lg-5 mb-4 shadow-sm">
-    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3">
-        <i class="bi bi-mortarboard-fill me-1"></i>VỀ @Model.SiteName.ToUpper()
+    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3 d-inline-flex align-items-center gap-1">
+        <i class="bi bi-mortarboard-fill"></i>VỀ @Model.SiteName.ToUpper()
+        <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.65rem;">THPT</span>
     </span>
     <h1 class="fw-bold mb-3">Lộ Trình Chọn Sách Ôn Thi THPT Cho Học Sinh 2k9</h1>
     <p class="lead text-muted mb-4">@Model.Description</p>
@@ -35,8 +36,19 @@
     </div>
 </div>
 
+@{
+    var contactTitle = string.IsNullOrWhiteSpace(Model.ContactTitle) ? "Liên hệ tư vấn 2k9" : Model.ContactTitle;
+    var facebookUrl = string.IsNullOrWhiteSpace(Model.FacebookUrl) ? Model.FanpageUrl : Model.FacebookUrl;
+    var cleanPhoneHref = new string((Model.Hotline ?? string.Empty).Where(c => char.IsDigit(c) || c == '+').ToArray());
+    var qrChannels = new[]
+    {
+        (Key: "Zalo", QrUrl: Model.ZaloQrImageUrl, LinkUrl: Model.ZaloUrl, BadgeClass: "bg-primary-subtle text-primary", IconClass: "bi-chat-dots-fill text-primary"),
+        (Key: "Facebook", QrUrl: Model.FacebookQrImageUrl, LinkUrl: facebookUrl, BadgeClass: "bg-info-subtle text-info-emphasis", IconClass: "bi-facebook text-primary")
+    };
+}
+
 <div class="row g-4">
-    <div class="col-lg-7">
+    <div class="col-lg-6">
         <div class="bg-white rounded-4 border p-4 h-100 shadow-sm">
             <h4 class="fw-bold mb-3"><i class="bi bi-cart-check-fill text-primary me-2"></i>Hướng dẫn đặt sách &amp; tải tài liệu</h4>
             <ol class="d-grid gap-3 ps-3 mb-0">
@@ -48,22 +60,129 @@
         </div>
     </div>
 
-    <div class="col-lg-5">
+    <div class="col-lg-6" id="contact-section">
         <div class="bg-white rounded-4 border p-4 h-100 shadow-sm">
-            <h4 class="fw-bold mb-3"><i class="bi bi-headset text-warning me-2"></i>Liên hệ tư vấn 2k9</h4>
-            <ul class="list-unstyled d-grid gap-2 mb-4">
-                <li><i class="bi bi-telephone-fill text-primary me-2"></i>Hotline: <strong>@Model.Hotline</strong></li>
-                <li><i class="bi bi-envelope-fill text-primary me-2"></i>Email: <strong>@Model.Email</strong></li>
+            <h4 class="fw-bold mb-3"><i class="bi bi-headset text-warning me-2"></i>@contactTitle</h4>
+            <ul class="list-unstyled d-grid gap-2 mb-3">
+                <li>
+                    <i class="bi bi-telephone-fill text-primary me-2"></i>Hotline / Zalo:
+                    <a href="tel:@cleanPhoneHref" class="fw-bold text-decoration-none text-dark">@Model.Hotline</a>
+                </li>
+                <li>
+                    <i class="bi bi-envelope-fill text-primary me-2"></i>Email:
+                    <a href="mailto:@Model.Email" class="fw-bold text-decoration-none text-dark">@Model.Email</a>
+                </li>
                 <li><i class="bi bi-geo-alt-fill text-primary me-2"></i>Địa chỉ: @Model.Address</li>
             </ul>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="@Model.ZaloUrl" target="_blank" rel="noopener" class="btn btn-primary rounded-pill px-4">
-                    <i class="bi bi-chat-dots-fill me-1"></i>Tư vấn qua Zalo
-                </a>
-                <a href="@Model.FanpageUrl" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-pill px-4">
-                    <i class="bi bi-facebook me-1"></i>Nhắn tin Fanpage
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @if (!string.IsNullOrWhiteSpace(Model.ZaloUrl))
+                {
+                    <a href="@Model.ZaloUrl" target="_blank" rel="noopener" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-chat-dots-fill me-1"></i>Tư vấn qua Zalo
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(facebookUrl))
+                {
+                    <a href="@facebookUrl" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-facebook me-1"></i>Nhắn tin Facebook
+                    </a>
+                }
+            </div>
+
+            <div class="row g-3">
+                @foreach (var channel in qrChannels)
+                {
+                    <div class="col-sm-6">
+                        <div class="border rounded-4 p-3 bg-light bg-opacity-75 text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="badge @channel.BadgeClass rounded-pill px-2 py-1 mb-2 fw-semibold">
+                                    <i class="bi @channel.IconClass me-1"></i>QR @channel.Key
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(channel.QrUrl))
+                                {
+                                    <div class="bg-white border rounded-3 p-2 mx-auto mb-2 qr-thumb-box" style="width: 136px; height: 136px; cursor: pointer;"
+                                         data-bs-toggle="modal"
+                                         data-bs-target="#qrZoomModal"
+                                         data-qr-src="@channel.QrUrl"
+                                         data-qr-title="Quét mã QR @channel.Key"
+                                         data-qr-url="@channel.LinkUrl">
+                                        <img src="@channel.QrUrl" alt="Mã QR @channel.Key" class="img-fluid w-100 h-100" style="object-fit: contain;" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="bg-white border border-dashed rounded-3 d-flex flex-column align-items-center justify-content-center mx-auto mb-2 text-muted"
+                                         style="width: 136px; height: 136px;">
+                                        <i class="bi bi-qr-code fs-1 opacity-50"></i>
+                                        <span style="font-size: 0.72rem;">Chưa có ảnh QR</span>
+                                    </div>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(channel.QrUrl))
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary rounded-pill mt-1"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#qrZoomModal"
+                                        data-qr-src="@channel.QrUrl"
+                                        data-qr-title="Quét mã QR @channel.Key"
+                                        data-qr-url="@channel.LinkUrl">
+                                    <i class="bi bi-zoom-in me-1"></i>Phóng to mã QR
+                                </button>
+                            }
+                            else if (!string.IsNullOrWhiteSpace(channel.LinkUrl))
+                            {
+                                <a href="@channel.LinkUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill mt-1">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Mở @channel.Key
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal phóng to mã QR để học sinh quét bằng điện thoại -->
+<div class="modal fade" id="qrZoomModal" tabindex="-1" aria-labelledby="qrZoomModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom py-3">
+                <h6 class="modal-title fw-bold" id="qrZoomModalLabel">Quét mã QR</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <img id="qrZoomImg" src="" alt="Mã QR phóng to" class="img-fluid rounded-3 border p-2 bg-white mb-3" style="max-height: 240px; object-fit: contain;" />
+                <p class="small text-muted mb-3">Mở camera điện thoại hoặc ứng dụng tương ứng để quét trực tiếp.</p>
+                <a id="qrZoomDirectLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-pill px-4 w-100 d-none">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Mở liên kết trực tiếp
                 </a>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const modalEl = document.getElementById('qrZoomModal');
+            if (!modalEl) return;
+            modalEl.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+                document.getElementById('qrZoomModalLabel').textContent = trigger.dataset.qrTitle || 'Quét mã QR';
+                document.getElementById('qrZoomImg').src = trigger.dataset.qrSrc || '';
+                const linkEl = document.getElementById('qrZoomDirectLink');
+                const url = trigger.dataset.qrUrl;
+                if (url) {
+                    linkEl.href = url;
+                    linkEl.classList.remove('d-none');
+                } else {
+                    linkEl.classList.add('d-none');
+                }
+            });
+        })();
+    </script>
+}

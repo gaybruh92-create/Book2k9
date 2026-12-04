@@ -1,7 +1,12 @@
 ﻿@inject Bookstore2k9.Services.SiteInfoService SiteInfo
+@inject Bookstore2k9.Services.StudentAuthService StudentAuth
 @{
     var site = await SiteInfo.GetSettingsAsync();
     var categories = await SiteInfo.GetCategoriesAsync();
+    var currentStudent = await StudentAuth.GetCurrentStudentAsync(Context);
+    var studentSavedIds = currentStudent != null
+        ? await StudentAuth.GetSavedBookIdsAsync(currentStudent.Id)
+        : new List<int>();
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
@@ -21,8 +26,8 @@
 <body class="d-flex flex-column min-vh-100">
     <header class="sticky-top">
         <nav class="navbar navbar-expand-xl navbar-2k9 py-2 shadow-sm">
-            <div class="container">
-                <a class="navbar-brand navbar-brand-2k9 d-flex align-items-center text-nowrap flex-shrink-0 gap-2 me-xl-3" asp-area="" asp-controller="Home" asp-action="Index">
+            <div class="container-xxl px-3 px-xxl-4">
+                <a class="navbar-brand navbar-brand-2k9 d-flex align-items-center text-nowrap flex-shrink-0 gap-1 gap-xxl-2 me-xl-1 me-xxl-2" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-mortarboard-fill text-primary fs-4"></i>
                     <span>@site.SiteName</span>
                     <span class="brand-badge">THPT</span>
@@ -32,8 +37,8 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse align-items-xl-center gap-2 gap-xl-3" id="mainNavbar">
-                    <ul class="navbar-nav align-items-xl-center me-auto mb-2 mb-xl-0 gap-1">
+                <div class="collapse navbar-collapse align-items-xl-center gap-2" id="mainNavbar">
+                    <ul class="navbar-nav align-items-xl-center me-auto mb-2 mb-xl-0 gap-0 gap-xxl-1">
                         <li class="nav-item">
                             <a class="nav-link nav-link-2k9 d-flex align-items-center text-nowrap gap-1 @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
                                asp-area="" asp-controller="Home" asp-action="Index">
@@ -72,7 +77,7 @@
                         </li>
                     </ul>
 
-                    <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 flex-shrink-0">
+                    <div class="d-flex flex-column flex-xl-row align-items-stretch align-items-xl-center gap-2 flex-shrink-0 navbar-right-actions">
                         <form class="d-flex align-items-center flex-shrink-0 my-1 my-xl-0" asp-area="" asp-controller="Home" asp-action="Search" method="get" role="search">
                             <div class="input-group input-group-sm flex-nowrap navbar-search-group">
                                 <input class="form-control shadow-none" type="search" name="q" value="@ViewBag.Keyword" placeholder="Tìm sách, tài liệu..." aria-label="Tìm kiếm" />
@@ -82,9 +87,62 @@
                             </div>
                         </form>
 
-                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0">
-                            <i class="bi bi-shield-lock me-1"></i>Quản trị
-                        </a>
+                        <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
+                            @if (currentStudent != null)
+                            {
+                                var initial = string.IsNullOrWhiteSpace(currentStudent.FullName) ? "H" : currentStudent.FullName.Trim()[0].ToString().ToUpperInvariant();
+                                <div class="dropdown flex-grow-1 flex-xl-grow-0 flex-shrink-0">
+                                    <button class="btn btn-light border btn-sm rounded-pill px-2 py-1 dropdown-toggle d-inline-flex align-items-center justify-content-center gap-1 text-nowrap w-100"
+                                            type="button"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false">
+                                        @if (!string.IsNullOrWhiteSpace(currentStudent.AvatarUrl))
+                                        {
+                                            <img src="@currentStudent.AvatarUrl" alt="@currentStudent.FullName" class="rounded-circle" style="width: 22px; height: 22px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 22px; height: 22px; font-size: 0.7rem;">@initial</span>
+                                        }
+                                        <span class="fw-semibold text-truncate navbar-student-name">@currentStudent.FullName</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-xl-end shadow-sm border-0 rounded-3 small">
+                                        <li class="px-3 py-1 text-muted border-bottom">
+                                            <div class="fw-bold text-dark text-truncate" style="max-width: 180px;">@currentStudent.FullName</div>
+                                            <div class="text-truncate" style="font-size: 0.72rem; max-width: 200px;">@currentStudent.Email</div>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-area="" asp-controller="Account" asp-action="SavedBooks">
+                                                <i class="bi bi-bookmark-heart-fill text-danger me-2"></i>Tủ sách đã lưu
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-area="" asp-controller="Account" asp-action="MyReservations">
+                                                <i class="bi bi-clock-history text-warning me-2"></i>Sách cũ đang đặt giữ
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                                <button type="submit" class="dropdown-item text-danger py-2">
+                                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm rounded-pill navbar-auth-btn fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap flex-grow-1 flex-xl-grow-0 flex-shrink-0">
+                                    <i class="bi bi-person-circle me-1"></i>Đăng nhập
+                                </a>
+                            }
+
+                            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill navbar-auth-btn fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap flex-grow-1 flex-xl-grow-0 flex-shrink-0">
+                                <i class="bi bi-shield-lock me-1"></i>Quản trị
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -92,7 +150,14 @@
     </header>
 
     <main class="flex-grow-1 py-4">
-        <div class="container">
+        <div class="container-xxl px-3 px-xl-4">
+            @if (TempData["Success"] != null && currentController != "UsedBooks")
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
             @RenderBody()
         </div>
     </main>
@@ -138,20 +203,37 @@
                     </ul>
                 </div>
 
+                @{
+                    var footerContactTitle = !string.IsNullOrWhiteSpace(site.ContactTitle) ? site.ContactTitle : "Hỗ trợ học sinh 2k9";
+                    var footerFacebookUrl = !string.IsNullOrWhiteSpace(site.FacebookUrl) ? site.FacebookUrl : site.FanpageUrl;
+                    var hasQrImages = !string.IsNullOrWhiteSpace(site.ZaloQrImageUrl) || !string.IsNullOrWhiteSpace(site.FacebookQrImageUrl);
+                }
                 <div class="col-lg-3 col-md-6">
-                    <h6 class="text-white fw-bold mb-3">Hỗ trợ học sinh 2k9</h6>
+                    <h6 class="text-white fw-bold mb-3">@footerContactTitle</h6>
                     <ul class="list-unstyled small d-grid gap-2 mb-3">
                         <li><i class="bi bi-telephone-fill text-warning me-2"></i>Hotline: <strong class="text-white">@site.Hotline</strong></li>
                         <li><i class="bi bi-envelope-fill text-info me-2"></i>@site.Email</li>
                         <li><i class="bi bi-geo-alt-fill text-danger me-2"></i>@site.Address</li>
                     </ul>
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="@site.ZaloUrl" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-pill px-3">
-                            <i class="bi bi-chat-dots-fill me-1"></i>Chat Zalo
-                        </a>
-                        <a href="@site.FanpageUrl" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-pill px-3">
-                            <i class="bi bi-facebook me-1"></i>Fanpage
-                        </a>
+                        @if (!string.IsNullOrWhiteSpace(site.ZaloUrl))
+                        {
+                            <a href="@site.ZaloUrl" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-pill px-3">
+                                <i class="bi bi-chat-dots-fill me-1"></i>Chat Zalo
+                            </a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(footerFacebookUrl))
+                        {
+                            <a href="@footerFacebookUrl" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                                <i class="bi bi-facebook me-1"></i>Facebook
+                            </a>
+                        }
+                        @if (hasQrImages)
+                        {
+                            <a href="/Home/About#contact-section" class="btn btn-warning btn-sm rounded-pill px-3 text-dark fw-semibold">
+                                <i class="bi bi-qr-code-scan me-1"></i>Quét QR
+                            </a>
+                        }
                     </div>
                 </div>
             </div>
@@ -164,9 +246,103 @@
         </div>
     </footer>
 
+    <!-- Nút nổi hiển thị số lượng sách đã lưu trên góc màn hình -->
+    <button type="button"
+            class="btn btn-primary saved-books-fab"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#savedBooksDrawer"
+            aria-controls="savedBooksDrawer"
+            title="Xem danh sách sách quan tâm đã lưu">
+        <i class="bi bi-bookmark-heart-fill text-warning fs-5"></i>
+        <span>Sách đã lưu</span>
+        <span id="savedBooksCountBadge" class="badge rounded-pill bg-warning text-dark">0</span>
+    </button>
+
+    <!-- Offcanvas danh sách sách quan tâm -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="savedBooksDrawer" aria-labelledby="savedBooksDrawerLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="savedBooksDrawerLabel">
+                <i class="bi bi-bookmark-heart-fill text-danger me-2"></i>Sách quan tâm đã lưu
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="savedBooksList" class="d-grid gap-3 flex-grow-1"></div>
+            <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted">Lưu tạm trên trình duyệt của bạn</small>
+                <button type="button" id="clearSavedBooksBtn" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash me-1"></i>Xóa tất cả
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút bong bóng Trợ lý Bookstore (góc dưới bên phải) -->
+    <div id="chatbotFabWrap" class="chatbot-fab-wrap">
+        <button type="button"
+                id="chatbotToggleBtn"
+                class="chatbot-fab-btn"
+                aria-label="Mở Trợ lý Bookstore"
+                aria-expanded="false">
+            <i class="bi bi-robot fs-4"></i>
+        </button>
+        <span class="chatbot-fab-label">Trợ lý Bookstore</span>
+    </div>
+
+    <!-- Khung chat nổi Trợ lý Bookstore -->
+    <section id="chatbotWindow" class="chatbot-window" aria-label="Trợ lý Bookstore" aria-hidden="true">
+        <div class="chatbot-header">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <div class="chatbot-avatar">
+                    <i class="bi bi-robot fs-5 text-warning"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="fw-bold small text-truncate">Trợ lý Bookstore</div>
+                    <div class="d-flex align-items-center gap-1" style="font-size: 0.7rem; color: #dbeafe;">
+                        <span class="chatbot-status-dot"></span>
+                        <span>Đang trực tuyến</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" id="chatbotResetBtn" class="btn btn-sm btn-link text-white-50 p-1 text-decoration-none" title="Làm mới cuộc trò chuyện">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button type="button" id="chatbotCloseBtn" class="btn btn-sm btn-link text-white p-1 text-decoration-none" title="Thu nhỏ khung chat" aria-label="Thu nhỏ khung chat">
+                    <i class="bi bi-dash-lg fs-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="chatbotMessages" class="chatbot-messages"></div>
+
+        <div id="chatbotQuickBar" class="chatbot-quick-bar" aria-label="Gợi ý câu hỏi nhanh"></div>
+
+        <form id="chatbotForm" class="chatbot-input-bar">
+            <div class="input-group input-group-sm">
+                <input type="text"
+                       id="chatbotInput"
+                       class="form-control rounded-start-pill border-secondary-subtle ps-3 shadow-none"
+                       placeholder="Hỏi khối thi, môn học, sách cũ, PDF..."
+                       maxlength="500"
+                       autocomplete="off" />
+                <button type="submit" id="chatbotSendBtn" class="btn btn-primary rounded-end-pill px-3" aria-label="Gửi">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </form>
+    </section>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.BS2K9_STUDENT = {
+            isAuthenticated: @(currentStudent != null ? "true" : "false"),
+            savedIds: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(studentSavedIds))
+        };
+    </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

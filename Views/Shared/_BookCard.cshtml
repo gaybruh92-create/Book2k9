@@ -3,6 +3,12 @@
     var discountPercent = Model.OriginalPrice > Model.SalePrice && Model.OriginalPrice > 0
         ? (int)Math.Round((Model.OriginalPrice - Model.SalePrice) / Model.OriginalPrice * 100)
         : 0;
+    var showCompare = (ViewData["ShowCompare"] as bool?) ?? false;
+    var highlights = string.IsNullOrWhiteSpace(Model.TargetAudience) ? Model.Description : Model.TargetAudience;
+    if (highlights.Length > 180)
+    {
+        highlights = highlights[..177] + "...";
+    }
 }
 
 <div class="book-card">
@@ -10,56 +16,100 @@
         <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl)"
              alt="@Model.Title"
              onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+
         @if (Model.IsFeatured)
         {
-            <span class="book-featured-badge"><i class="bi bi-fire me-1"></i>Nổi bật</span>
+            <span class="book-cover-badge book-badge-tl book-badge-featured">
+                <i class="bi bi-fire me-1"></i>Nổi bật
+            </span>
         }
+        else if (Model.Category != null)
+        {
+            <span class="book-cover-badge book-badge-tl bg-primary text-white">
+                @Model.Category.Name
+            </span>
+        }
+
+        @if (Model.PreviewPages.Any())
+        {
+            <span class="book-cover-badge book-badge-bl book-badge-extra">
+                <i class="bi bi-book-half me-1"></i>+@Model.PreviewPages.Count đọc thử
+            </span>
+        }
+
         @if (discountPercent > 0)
         {
-            <span class="book-discount-badge">-@discountPercent%</span>
+            <span class="book-cover-badge book-badge-br book-badge-discount">-@discountPercent%</span>
         }
     </a>
 
-    <div class="p-3 d-flex flex-column flex-grow-1">
-        <div class="d-flex flex-wrap gap-1 mb-2">
+    <div class="book-card-body">
+        <!-- 1. Một dòng tag nhỏ gọn -->
+        <div class="book-meta-line">
             @if (Model.Category != null)
             {
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                    <i class="bi @Model.Category.IconClass me-1"></i>@Model.Category.Name
-                </span>
+                <span class="badge bg-primary-subtle text-primary me-1">@Model.Category.Name</span>
             }
-            <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
-                <i class="bi bi-bullseye me-1"></i>@Model.TargetLevel
-            </span>
+            <span class="text-muted">@Model.TargetLevel</span>
         </div>
 
-        <h6 class="fw-bold mb-1 book-title-clamp">
-            <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-dark stretched-link-title">
+        <!-- 2. Tiêu đề sách tối đa 2 dòng -->
+        <h6 class="fw-bold book-title-clamp">
+            <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-dark">
                 @Model.Title
             </a>
         </h6>
 
-        <p class="small text-muted mb-3">
-            <i class="bi bi-person-check me-1"></i>@Model.Author
-        </p>
-
-        <div class="mt-auto">
-            <div class="d-flex align-items-baseline gap-2 mb-3">
+        <!-- 3. Giá bán + nút lưu/so sánh nhỏ gọn -->
+        <div class="d-flex align-items-center justify-content-between gap-1 mt-auto pt-1">
+            <div class="d-flex align-items-baseline gap-1 flex-wrap">
                 <span class="price-sale">@Model.SalePrice.ToString("N0")đ</span>
                 @if (Model.OriginalPrice > Model.SalePrice)
                 {
                     <span class="price-original">@Model.OriginalPrice.ToString("N0")đ</span>
                 }
             </div>
-
-            <div class="d-grid gap-2 d-sm-flex">
-                <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm flex-fill fw-semibold">
-                    <i class="bi bi-eye me-1"></i>Xem chi tiết
-                </a>
-                <a href="@Model.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent btn-sm flex-fill">
-                    <i class="bi bi-bag-check-fill me-1"></i>Đặt mua ngay
-                </a>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                @if (showCompare)
+                {
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm rounded-pill px-2 py-0 js-compare-book-btn"
+                            style="font-size: 11px; line-height: 1.6;"
+                            title="So sánh sách"
+                            data-book-id="@Model.Id"
+                            data-book-title="@Model.Title"
+                            data-book-category="@(Model.Category?.Name ?? "Chưa phân loại")"
+                            data-book-author="@Model.Author"
+                            data-book-target="@Model.TargetLevel"
+                            data-book-rating="@(Model.RatingScore > 0 ? Model.RatingScore.ToString("0.0") : "4.8")"
+                            data-book-price="@Model.SalePrice.ToString("N0")đ"
+                            data-book-original-price="@(Model.OriginalPrice > Model.SalePrice ? Model.OriginalPrice.ToString("N0") + "đ" : "")"
+                            data-book-highlights="@highlights"
+                            data-book-image="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl)"
+                            data-book-url="@Url.Action("Details", "Books", new { id = Model.Id })"
+                            data-book-affiliate="@Model.AffiliateUrl">
+                        + So sánh
+                    </button>
+                }
+                <button type="button"
+                        class="btn btn-outline-danger btn-sm rounded-circle p-0 d-inline-flex align-items-center justify-content-center js-save-book-btn"
+                        style="width: 26px; height: 26px; font-size: 12px;"
+                        title="Lưu sách quan tâm"
+                        data-book-id="@Model.Id"
+                        data-book-title="@Model.Title"
+                        data-book-author="@Model.Author"
+                        data-book-price="@Model.SalePrice.ToString("N0")đ"
+                        data-book-image="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl)"
+                        data-book-url="@Url.Action("Details", "Books", new { id = Model.Id })"
+                        data-book-affiliate="@Model.AffiliateUrl">
+                    <i class="bi bi-bookmark-heart"></i>
+                </button>
             </div>
         </div>
+
+        <!-- 4. Nút hành động gọn ở đáy thẻ -->
+        <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-accent btn-sm w-100 rounded-pill">
+            Xem / Mua ngay
+        </a>
     </div>
 </div>

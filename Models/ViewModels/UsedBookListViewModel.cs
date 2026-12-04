@@ -9,4 +9,5 @@ public class UsedBookListViewModel
     public int? CategoryId { get; set; }
     public string? Status { get; set; }
     public string? Keyword { get; set; }
+    public string? QuickFilter { get; set; }
 }

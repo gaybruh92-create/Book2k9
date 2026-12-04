@@ -61,16 +61,36 @@ namespace Bookstore2k9.Migrations
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("bit");
 
+                    b.Property<string>("NotSuitableFor")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal>("OriginalPrice")
                         .HasColumnType("decimal(18,0)");
+
+                    b.Property<string>("PreviewUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Publisher")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<double>("RatingScore")
+                        .HasColumnType("float");
+
                     b.Property<decimal>("SalePrice")
                         .HasColumnType("decimal(18,0)");
+
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetAudience")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("TargetLevel")
                         .IsRequired()
@@ -87,6 +107,37 @@ namespace Bookstore2k9.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Books");
+                });
+
+            modelBuilder.Entity("Bookstore2k9.Models.BookPreviewPage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PageOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.ToTable("BookPreviewPages");
                 });
 
             modelBuilder.Entity("Bookstore2k9.Models.Category", b =>
@@ -174,6 +225,33 @@ namespace Bookstore2k9.Migrations
                     b.ToTable("Documents");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.SavedBook", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("StudentUserId", "BookId")
+                        .IsUnique();
+
+                    b.ToTable("SavedBooks");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.SiteSetting", b =>
                 {
                     b.Property<int>("Id")
@@ -187,6 +265,11 @@ namespace Bookstore2k9.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<string>("ContactTitle")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -195,6 +278,15 @@ namespace Bookstore2k9.Migrations
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("FacebookQrImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("FacebookUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("FanpageUrl")
                         .IsRequired()
@@ -226,6 +318,10 @@ namespace Bookstore2k9.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<string>("ZaloQrImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("ZaloUrl")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -236,6 +332,56 @@ namespace Bookstore2k9.Migrations
                     b.ToTable("SiteSettings");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.StudentUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ProviderId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("StudentUsers");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.UsedBook", b =>
                 {
                     b.Property<int>("Id")
@@ -243,6 +389,10 @@ namespace Bookstore2k9.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BonusNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
@@ -257,6 +407,11 @@ namespace Bookstore2k9.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("CoverCondition")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -264,16 +419,36 @@ namespace Bookstore2k9.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ExtraImages")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsReserved")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsSold")
                         .HasColumnType("bit");
 
                     b.Property<decimal>("OriginalPrice")
                         .HasColumnType("decimal(18,0)");
+
+                    b.Property<int?>("PublishYear")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RelatedBookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReservedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReservedBy")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<decimal>("SalePrice")
                         .HasColumnType("decimal(18,0)");
@@ -283,9 +458,16 @@ namespace Bookstore2k9.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("WritingLevel")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("RelatedBookId");
 
                     b.ToTable("UsedBooks");
                 });
@@ -299,6 +481,17 @@ namespace Bookstore2k9.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Bookstore2k9.Models.BookPreviewPage", b =>
+                {
+                    b.HasOne("Bookstore2k9.Models.Book", "Book")
+                        .WithMany("PreviewPages")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
                 });
 
             modelBuilder.Entity("Bookstore2k9.Models.Document", b =>
@@ -319,6 +512,25 @@ namespace Bookstore2k9.Migrations
                     b.Navigation("RecommendedBook");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.SavedBook", b =>
+                {
+                    b.HasOne("Bookstore2k9.Models.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookstore2k9.Models.StudentUser", "StudentUser")
+                        .WithMany("SavedBooks")
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("StudentUser");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.UsedBook", b =>
                 {
                     b.HasOne("Bookstore2k9.Models.Category", "Category")
@@ -327,11 +539,20 @@ namespace Bookstore2k9.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Bookstore2k9.Models.Book", "RelatedBook")
+                        .WithMany()
+                        .HasForeignKey("RelatedBookId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Category");
+
+                    b.Navigation("RelatedBook");
                 });
 
             modelBuilder.Entity("Bookstore2k9.Models.Book", b =>
                 {
+                    b.Navigation("PreviewPages");
+
                     b.Navigation("RecommendedDocuments");
                 });
 
@@ -342,6 +563,11 @@ namespace Bookstore2k9.Migrations
                     b.Navigation("Documents");
 
                     b.Navigation("UsedBooks");
+                });
+
+            modelBuilder.Entity("Bookstore2k9.Models.StudentUser", b =>
+                {
+                    b.Navigation("SavedBooks");
                 });
 #pragma warning restore 612, 618
         }

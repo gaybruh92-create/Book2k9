@@ -11,8 +11,11 @@ public class AppDbContext : DbContext
 
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Book> Books => Set<Book>();
+    public DbSet<BookPreviewPage> BookPreviewPages => Set<BookPreviewPage>();
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<UsedBook> UsedBooks => Set<UsedBook>();
+    public DbSet<StudentUser> StudentUsers => Set<StudentUser>();
+    public DbSet<SavedBook> SavedBooks => Set<SavedBook>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -57,6 +60,39 @@ public class AppDbContext : DbContext
                 .WithMany(c => c.UsedBooks)
                 .HasForeignKey(u => u.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(u => u.RelatedBook)
+                .WithMany()
+                .HasForeignKey(u => u.RelatedBookId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<BookPreviewPage>(entity =>
+        {
+            entity.HasOne(p => p.Book)
+                .WithMany(b => b.PreviewPages)
+                .HasForeignKey(p => p.BookId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StudentUser>(entity =>
+        {
+            entity.HasIndex(s => s.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<SavedBook>(entity =>
+        {
+            entity.HasIndex(sb => new { sb.StudentUserId, sb.BookId }).IsUnique();
+
+            entity.HasOne(sb => sb.StudentUser)
+                .WithMany(s => s.SavedBooks)
+                .HasForeignKey(sb => sb.StudentUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(sb => sb.Book)
+                .WithMany()
+                .HasForeignKey(sb => sb.BookId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

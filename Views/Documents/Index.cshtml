@@ -50,61 +50,11 @@
 
 @if (Model.Documents.Any())
 {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
         @foreach (var doc in Model.Documents)
         {
             <div class="col">
-                <div class="doc-card p-4 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <div class="d-flex flex-wrap gap-1">
-                            @if (doc.Category != null)
-                            {
-                                <span class="badge bg-primary-subtle text-primary">
-                                    <i class="bi @doc.Category.IconClass me-1"></i>@doc.Category.Name
-                                </span>
-                            }
-                            <span class="badge bg-info-subtle text-info-emphasis">@doc.FileType</span>
-                        </div>
-                        <span class="small text-muted text-nowrap">
-                            <i class="bi bi-download me-1"></i>@doc.DownloadCount.ToString("N0") lượt
-                        </span>
-                    </div>
-
-                    <h5 class="h6 fw-bold mb-2">@doc.Title</h5>
-                    <p class="small text-muted mb-3 flex-grow-1">@doc.Description</p>
-
-                    @if (doc.RecommendedBook != null)
-                    {
-                        <div class="doc-rec-book mb-3 d-flex align-items-center gap-3">
-                            <img src="@(string.IsNullOrWhiteSpace(doc.RecommendedBook.ImageUrl) ? "/images/placeholder-book.svg" : doc.RecommendedBook.ImageUrl)"
-                                 alt="@doc.RecommendedBook.Title"
-                                 class="rounded"
-                                 style="width: 46px; height: 60px; object-fit: cover;"
-                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
-                            <div class="overflow-hidden">
-                                <div class="text-muted fw-semibold" style="font-size: 0.72rem;">
-                                    <i class="bi bi-bookmark-star-fill text-warning me-1"></i>SÁCH GỢI Ý ĐI KÈM
-                                </div>
-                                <a asp-controller="Books" asp-action="Details" asp-route-id="@doc.RecommendedBook.Id" class="small fw-bold text-decoration-none text-dark d-block text-truncate">
-                                    @doc.RecommendedBook.Title
-                                </a>
-                                <div class="small fw-bold text-danger">@doc.RecommendedBook.SalePrice.ToString("N0")đ</div>
-                            </div>
-                        </div>
-                    }
-
-                    <div class="d-flex gap-2 mt-auto">
-                        <a asp-action="Download" asp-route-id="@doc.Id" target="_blank" rel="noopener" class="btn btn-primary btn-sm flex-fill fw-semibold">
-                            <i class="bi bi-cloud-arrow-down-fill me-1"></i>Tải Drive miễn phí
-                        </a>
-                        @if (doc.RecommendedBook != null)
-                        {
-                            <a asp-controller="Books" asp-action="Details" asp-route-id="@doc.RecommendedBook.Id" class="btn btn-outline-primary btn-sm">
-                                Xem sách
-                            </a>
-                        }
-                    </div>
-                </div>
+                <partial name="_DocumentCard" model="doc" />
             </div>
         }
     </div>

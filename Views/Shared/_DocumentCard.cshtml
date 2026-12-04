@@ -1,0 +1,49 @@
+@model Bookstore2k9.Models.Document
+
+<div class="doc-card p-3 d-flex flex-column h-100">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex align-items-center gap-1 min-w-0">
+            @if (Model.Category != null)
+            {
+                <span class="badge bg-primary-subtle text-primary text-truncate" style="max-width: 110px;">
+                    <i class="bi @Model.Category.IconClass me-1"></i>@Model.Category.Name
+                </span>
+            }
+            <span class="badge bg-info-subtle text-info-emphasis">@Model.FileType</span>
+        </div>
+        <span class="text-muted text-nowrap" style="font-size: 0.74rem;">
+            <i class="bi bi-download me-1"></i>@Model.DownloadCount.ToString("N0")
+        </span>
+    </div>
+
+    <h6 class="fw-bold doc-title-clamp mb-1" title="@Model.Title">@Model.Title</h6>
+    <p class="doc-desc-clamp mb-2" title="@Model.Description">@Model.Description</p>
+
+    @if (Model.RecommendedBook != null)
+    {
+        <a asp-controller="Books"
+           asp-action="Details"
+           asp-route-id="@Model.RecommendedBook.Id"
+           class="doc-rec-link mb-2"
+           title="Sách gợi ý: @Model.RecommendedBook.Title">
+            <i class="bi bi-book-half text-warning flex-shrink-0"></i>
+            <span class="text-truncate flex-grow-1">@Model.RecommendedBook.Title</span>
+            <i class="bi bi-arrow-right-short flex-shrink-0 fs-6 lh-1"></i>
+        </a>
+    }
+    else
+    {
+        <div class="doc-rec-spacer mb-2" aria-hidden="true"></div>
+    }
+
+    <div class="mt-auto pt-1">
+        <a asp-controller="Documents"
+           asp-action="Download"
+           asp-route-id="@Model.Id"
+           target="_blank"
+           rel="noopener"
+           class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold">
+            <i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Tải PDF ngay
+        </a>
+    </div>
+</div>

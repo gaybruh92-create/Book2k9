@@ -1,0 +1,189 @@
+@model ContactSettingsViewModel
+@{
+    ViewData["Title"] = "Cài đặt Liên hệ & QR";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Cấu hình thông tin liên hệ &amp; Mã QR cá nhân</h2>
+        <p class="text-muted small mb-0">Thông tin tại đây sẽ đồng bộ lên chân trang (Footer) và khung liên hệ ở trang Lộ trình / Giới thiệu.</p>
+    </div>
+    <a asp-area="" asp-controller="Home" asp-action="About" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+        <i class="bi bi-box-arrow-up-right me-1"></i>Xem trang Liên hệ ngoài site
+    </a>
+</div>
+
+<form asp-area="Admin" asp-controller="Settings" asp-action="Index" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+    <div class="row g-4">
+        <!-- Cột trái: Thông tin liên hệ chữ & link -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-person-lines-fill text-primary me-2"></i>Thông tin liên hệ &amp; Mạng xã hội</h6>
+                </div>
+                <div class="card-body p-4 d-grid gap-3">
+                    <div>
+                        <label asp-for="ContactTitle" class="form-label fw-semibold small"></label>
+                        <input asp-for="ContactTitle" class="form-control" placeholder="Ví dụ: Liên hệ tư vấn 2k9" />
+                        <span asp-validation-for="ContactTitle" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Hotline" class="form-label fw-semibold small"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-telephone-fill text-warning"></i></span>
+                                <input asp-for="Hotline" class="form-control" placeholder="0988.209.209" />
+                            </div>
+                            <span asp-validation-for="Hotline" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold small"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-envelope-fill text-info"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="hotro@bookstore2k9.vn" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Address" class="form-label fw-semibold small"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-geo-alt-fill text-danger"></i></span>
+                            <input asp-for="Address" class="form-control" placeholder="Số 18 Tạ Quang Bửu, Hai Bà Trưng, Hà Nội" />
+                        </div>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ZaloUrl" class="form-label fw-semibold small"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold text-primary">Zalo</span>
+                            <input asp-for="ZaloUrl" class="form-control" placeholder="https://zalo.me/0988209209" />
+                        </div>
+                        <span asp-validation-for="ZaloUrl" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="FacebookUrl" class="form-label fw-semibold small"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-facebook text-primary"></i></span>
+                            <input asp-for="FacebookUrl" class="form-control" placeholder="https://facebook.com/bookstore2k9" />
+                        </div>
+                        <span asp-validation-for="FacebookUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Upload & Xem trước 2 mã QR -->
+        <div class="col-lg-5 d-grid gap-4">
+            <!-- Mã QR Zalo -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-qr-code text-primary me-2"></i>Mã QR Zalo</h6>
+                    <span class="badge bg-primary-subtle text-primary">wwwroot/images/contact/</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="border rounded-3 bg-light d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
+                             style="width: 108px; height: 108px;">
+                            @if (!string.IsNullOrWhiteSpace(Model.ZaloQrImageUrl))
+                            {
+                                <img id="zaloQrPreview" src="@Model.ZaloQrImageUrl" alt="Mã QR Zalo" class="img-fluid p-1" style="max-height: 104px; object-fit: contain;" />
+                            }
+                            else
+                            {
+                                <img id="zaloQrPreview" src="" alt="Mã QR Zalo" class="img-fluid p-1 d-none" style="max-height: 104px; object-fit: contain;" />
+                                <div id="zaloQrPlaceholder" class="text-center text-muted small px-2">
+                                    <i class="bi bi-qr-code-scan fs-3 d-block mb-1"></i>Chưa có ảnh
+                                </div>
+                            }
+                        </div>
+                        <div class="flex-grow-1">
+                            <label for="zaloQrFile" class="form-label fw-semibold small mb-1">Upload ảnh mã QR Zalo</label>
+                            <input type="file" id="zaloQrFile" name="zaloQrFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" class="form-control form-control-sm qr-file-input" data-preview="zaloQrPreview" data-placeholder="zaloQrPlaceholder" />
+                            <div class="form-text" style="font-size: 0.72rem;">Hỗ trợ PNG, JPG, WEBP, SVG (&le; 5MB).</div>
+                            @if (!string.IsNullOrWhiteSpace(Model.ZaloQrImageUrl))
+                            {
+                                <div class="form-check mt-2">
+                                    <input asp-for="RemoveZaloQr" class="form-check-input" />
+                                    <label asp-for="RemoveZaloQr" class="form-check-label small text-danger"></label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mã QR Facebook -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-qr-code text-info me-2"></i>Mã QR Facebook</h6>
+                    <span class="badge bg-info-subtle text-info-emphasis">wwwroot/images/contact/</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="border rounded-3 bg-light d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
+                             style="width: 108px; height: 108px;">
+                            @if (!string.IsNullOrWhiteSpace(Model.FacebookQrImageUrl))
+                            {
+                                <img id="fbQrPreview" src="@Model.FacebookQrImageUrl" alt="Mã QR Facebook" class="img-fluid p-1" style="max-height: 104px; object-fit: contain;" />
+                            }
+                            else
+                            {
+                                <img id="fbQrPreview" src="" alt="Mã QR Facebook" class="img-fluid p-1 d-none" style="max-height: 104px; object-fit: contain;" />
+                                <div id="fbQrPlaceholder" class="text-center text-muted small px-2">
+                                    <i class="bi bi-qr-code-scan fs-3 d-block mb-1"></i>Chưa có ảnh
+                                </div>
+                            }
+                        </div>
+                        <div class="flex-grow-1">
+                            <label for="fbQrFile" class="form-label fw-semibold small mb-1">Upload ảnh mã QR Facebook</label>
+                            <input type="file" id="fbQrFile" name="fbQrFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" class="form-control form-control-sm qr-file-input" data-preview="fbQrPreview" data-placeholder="fbQrPlaceholder" />
+                            <div class="form-text" style="font-size: 0.72rem;">Hỗ trợ PNG, JPG, WEBP, SVG (&le; 5MB).</div>
+                            @if (!string.IsNullOrWhiteSpace(Model.FacebookQrImageUrl))
+                            {
+                                <div class="form-check mt-2">
+                                    <input asp-for="RemoveFacebookQr" class="form-check-input" />
+                                    <label asp-for="RemoveFacebookQr" class="form-check-label small text-danger"></label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-end gap-2">
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-light border px-4 rounded-pill">Quay lại</a>
+        <button type="submit" class="btn btn-primary px-4 rounded-pill fw-semibold shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i>Lưu cấu hình Liên hệ &amp; QR
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.qr-file-input').forEach(function (input) {
+            input.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+                const previewEl = document.getElementById(this.dataset.preview);
+                const placeholderEl = document.getElementById(this.dataset.placeholder);
+                if (previewEl) {
+                    previewEl.src = URL.createObjectURL(file);
+                    previewEl.classList.remove('d-none');
+                }
+                if (placeholderEl) {
+                    placeholderEl.classList.add('d-none');
+                }
+            });
+        });
+    </script>
+}

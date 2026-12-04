@@ -33,6 +33,7 @@ public class UsedBooksController : Controller
         var query = _context.UsedBooks
             .AsNoTracking()
             .Include(u => u.Category)
+            .Include(u => u.RelatedBook)
             .AsQueryable();
 
         if (categoryId.HasValue)
@@ -40,23 +41,27 @@ public class UsedBooksController : Controller
             query = query.Where(u => u.CategoryId == categoryId.Value);
         }
 
-        if (status == "available")
+        query = status switch
         {
-            query = query.Where(u => !u.IsSold);
-        }
-        else if (status == "sold")
-        {
-            query = query.Where(u => u.IsSold);
-        }
+            "available" => query.Where(u => !u.IsSold && !u.IsReserved),
+            "reserved" => query.Where(u => !u.IsSold && u.IsReserved),
+            "sold" => query.Where(u => u.IsSold),
+            _ => query
+        };
 
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             var kw = keyword.Trim();
-            query = query.Where(u => u.Title.Contains(kw) || u.Condition.Contains(kw) || u.Description.Contains(kw));
+            query = query.Where(u =>
+                u.Title.Contains(kw) ||
+                u.Condition.Contains(kw) ||
+                u.Description.Contains(kw) ||
+                (u.ReservedBy != null && u.ReservedBy.Contains(kw)));
         }
 
         var usedBooks = await query
             .OrderBy(u => u.IsSold)
+            .ThenByDescending(u => u.IsReserved)
             .ThenByDescending(u => u.CreatedAt)
             .ToListAsync();
 
@@ -66,11 +71,14 @@ public class UsedBooksController : Controller
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        await PopulateCategoriesAsync();
+        await PopulateDropdownsAsync();
         return View(new UsedBook
         {
             IsSold = false,
             Condition = "Mới 95%",
+            CoverCondition = "Bìa đẹp, gáy sách chắc chắn",
+            WritingLevel = "Sạch sẽ, ít ghi chú",
+            PublishYear = 2026,
             ImageUrl = "/images/placeholder-book.svg",
             ContactLink = "https://zalo.me/0988209209"
         });
@@ -78,30 +86,57 @@ public class UsedBooksController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(UsedBook model, IFormFile? imageFile)
+    public async Task<IActionResult> Create(UsedBook model, IFormFile? coverFile, List<IFormFile>? extraImageFiles)
     {
-        if (imageFile != null && imageFile.Length > 0)
+        // Ưu tiên xử lý upload ảnh bìa chính trước
+        if (coverFile != null && coverFile.Length > 0)
         {
-            var uploadedUrl = await SaveImageAsync(imageFile);
+            var uploadedUrl = await SaveImageAsync(coverFile, "coverFile");
             if (uploadedUrl == null)
             {
-                await PopulateCategoriesAsync(model.CategoryId);
+                await PopulateDropdownsAsync(model.CategoryId, model.RelatedBookId);
                 return View(model);
             }
             model.ImageUrl = uploadedUrl;
+            ModelState.Remove(nameof(model.ImageUrl));
         }
         else if (string.IsNullOrWhiteSpace(model.ImageUrl))
         {
             model.ImageUrl = "/images/placeholder-book.svg";
+            ModelState.Remove(nameof(model.ImageUrl));
         }
+
+        // Xử lý upload nhiều ảnh chụp bên trong sách
+        if (extraImageFiles != null && extraImageFiles.Any(f => f != null && f.Length > 0))
+        {
+            var uploadedExtras = await SaveExtraImagesAsync(extraImageFiles);
+            if (uploadedExtras == null)
+            {
+                await PopulateDropdownsAsync(model.CategoryId, model.RelatedBookId);
+                return View(model);
+            }
+            model.ExtraImages = MergeImagePaths(model.ExtraImages, uploadedExtras);
+            ModelState.Remove(nameof(model.ExtraImages));
+        }
+
+        model.CoverCondition ??= string.Empty;
+        model.WritingLevel ??= string.Empty;
+        ModelState.Remove(nameof(model.CoverCondition));
+        ModelState.Remove(nameof(model.WritingLevel));
 
         if (!ModelState.IsValid)
         {
-            await PopulateCategoriesAsync(model.CategoryId);
+            TempData["Error"] = "Vui lòng kiểm tra lại các thông tin nhập chưa hợp lệ bên dưới.";
+            await PopulateDropdownsAsync(model.CategoryId, model.RelatedBookId);
             return View(model);
         }
 
         model.CreatedAt = DateTime.Now;
+        if (model.IsReserved && model.ReservedAt == null)
+        {
+            model.ReservedAt = DateTime.Now;
+        }
+
         _context.UsedBooks.Add(model);
         await _context.SaveChangesAsync();
         TempData["Success"] = $"Đã đăng bán sách cũ \"{model.Title}\" thành công.";
@@ -114,41 +149,84 @@ public class UsedBooksController : Controller
         var usedBook = await _context.UsedBooks.FindAsync(id);
         if (usedBook == null) return NotFound();
 
-        await PopulateCategoriesAsync(usedBook.CategoryId);
+        await PopulateDropdownsAsync(usedBook.CategoryId, usedBook.RelatedBookId);
         return View(usedBook);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, UsedBook model, IFormFile? imageFile)
+    public async Task<IActionResult> Edit(
+        int id,
+        UsedBook model,
+        IFormFile? coverFile,
+        List<IFormFile>? extraImageFiles,
+        bool replaceExtraImages = false)
     {
         if (id != model.Id) return BadRequest();
 
         var existing = await _context.UsedBooks.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
         if (existing == null) return NotFound();
 
-        if (imageFile != null && imageFile.Length > 0)
+        // Ưu tiên xử lý upload ảnh bìa chính mới (ghi đè URL cũ)
+        if (coverFile != null && coverFile.Length > 0)
         {
-            var uploadedUrl = await SaveImageAsync(imageFile);
+            var uploadedUrl = await SaveImageAsync(coverFile, "coverFile");
             if (uploadedUrl == null)
             {
-                await PopulateCategoriesAsync(model.CategoryId);
+                await PopulateDropdownsAsync(model.CategoryId, model.RelatedBookId);
                 return View(model);
             }
             model.ImageUrl = uploadedUrl;
+            ModelState.Remove(nameof(model.ImageUrl));
         }
         else if (string.IsNullOrWhiteSpace(model.ImageUrl))
         {
             model.ImageUrl = existing.ImageUrl;
+            ModelState.Remove(nameof(model.ImageUrl));
         }
+
+        // Xử lý upload nhiều ảnh chụp bên trong sách
+        if (extraImageFiles != null && extraImageFiles.Any(f => f != null && f.Length > 0))
+        {
+            var uploadedExtras = await SaveExtraImagesAsync(extraImageFiles);
+            if (uploadedExtras == null)
+            {
+                await PopulateDropdownsAsync(model.CategoryId, model.RelatedBookId);
+                return View(model);
+            }
+            model.ExtraImages = replaceExtraImages
+                ? string.Join(";", uploadedExtras)
+                : MergeImagePaths(model.ExtraImages, uploadedExtras);
+            ModelState.Remove(nameof(model.ExtraImages));
+        }
+
+        model.CoverCondition ??= string.Empty;
+        model.WritingLevel ??= string.Empty;
+        ModelState.Remove(nameof(model.CoverCondition));
+        ModelState.Remove(nameof(model.WritingLevel));
 
         if (!ModelState.IsValid)
         {
-            await PopulateCategoriesAsync(model.CategoryId);
+            TempData["Error"] = "Vui lòng kiểm tra lại các thông tin nhập chưa hợp lệ bên dưới.";
+            await PopulateDropdownsAsync(model.CategoryId, model.RelatedBookId);
             return View(model);
         }
 
         model.CreatedAt = existing.CreatedAt;
+        if (model.IsSold)
+        {
+            model.IsReserved = false;
+        }
+        else if (model.IsReserved)
+        {
+            model.ReservedAt = existing.ReservedAt ?? DateTime.Now;
+        }
+        else
+        {
+            model.ReservedBy = null;
+            model.ReservedAt = null;
+        }
+
         _context.Update(model);
         await _context.SaveChangesAsync();
         TempData["Success"] = $"Đã cập nhật sách cũ \"{model.Title}\".";
@@ -163,8 +241,29 @@ public class UsedBooksController : Controller
         if (usedBook == null) return NotFound();
 
         usedBook.IsSold = !usedBook.IsSold;
+        if (usedBook.IsSold)
+        {
+            usedBook.IsReserved = false;
+        }
+
         await _context.SaveChangesAsync();
         TempData["Success"] = $"Đã chuyển sách \"{usedBook.Title}\" sang trạng thái {(usedBook.IsSold ? "Đã bán" : "Còn hàng")}.";
+        return RedirectToAction(nameof(Index), new { categoryId, status, keyword });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelReserve(int id, int? categoryId, string? status, string? keyword)
+    {
+        var usedBook = await _context.UsedBooks.FindAsync(id);
+        if (usedBook == null) return NotFound();
+
+        usedBook.IsReserved = false;
+        usedBook.ReservedBy = null;
+        usedBook.ReservedAt = null;
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = $"Đã hủy giữ sách \"{usedBook.Title}\" và mở bán lại.";
         return RedirectToAction(nameof(Index), new { categoryId, status, keyword });
     }
 
@@ -181,36 +280,77 @@ public class UsedBooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task PopulateCategoriesAsync(int? selectedId = null)
+    private async Task PopulateDropdownsAsync(int? categoryId = null, int? relatedBookId = null)
     {
         var categories = await _context.Categories.AsNoTracking().OrderBy(c => c.DisplayOrder).ToListAsync();
-        ViewBag.Categories = new SelectList(categories, "Id", "Name", selectedId);
+        var books = await _context.Books.AsNoTracking().OrderBy(b => b.Title).ToListAsync();
+
+        ViewBag.Categories = new SelectList(categories, "Id", "Name", categoryId);
+        ViewBag.Books = new SelectList(books, "Id", "Title", relatedBookId);
     }
 
-    private async Task<string?> SaveImageAsync(IFormFile file)
+    private async Task<List<string>?> SaveExtraImagesAsync(List<IFormFile> files)
+    {
+        var savedPaths = new List<string>();
+        foreach (var file in files.Where(f => f != null && f.Length > 0))
+        {
+            var path = await SaveImageAsync(file, "extraImageFiles");
+            if (path == null) return null;
+            savedPaths.Add(path);
+        }
+        return savedPaths;
+    }
+
+    private static string MergeImagePaths(string? existingRaw, List<string> newPaths)
+    {
+        var list = (existingRaw ?? string.Empty)
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+        list.AddRange(newPaths);
+        return string.Join(";", list.Distinct());
+    }
+
+    private async Task<string?> SaveImageAsync(IFormFile file, string errorKey)
     {
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(ext))
+        if (string.IsNullOrEmpty(ext) || !AllowedExtensions.Contains(ext))
         {
-            ModelState.AddModelError("imageFile", "Chỉ chấp nhận file ảnh (.jpg, .jpeg, .png, .webp, .gif, .svg).");
+            var msg = $"File \"{file.FileName}\" không đúng định dạng ảnh hợp lệ (.jpg, .jpeg, .png, .webp, .gif, .svg).";
+            ModelState.AddModelError(errorKey, msg);
+            TempData["Error"] = msg;
             return null;
         }
 
         if (file.Length > 5 * 1024 * 1024)
         {
-            ModelState.AddModelError("imageFile", "Dung lượng ảnh tối đa là 5MB.");
+            var msg = $"File \"{file.FileName}\" vượt quá dung lượng tối đa 5MB.";
+            ModelState.AddModelError(errorKey, msg);
+            TempData["Error"] = msg;
             return null;
         }
 
-        var usedBooksDir = Path.Combine(_env.WebRootPath, "images", "usedbooks");
-        Directory.CreateDirectory(usedBooksDir);
+        try
+        {
+            var webRoot = string.IsNullOrWhiteSpace(_env.WebRootPath)
+                ? Path.Combine(_env.ContentRootPath, "wwwroot")
+                : _env.WebRootPath;
+            var uploadFolder = Path.Combine(webRoot, "images", "usedbooks");
+            Directory.CreateDirectory(uploadFolder);
 
-        var fileName = $"used-{Guid.NewGuid():N}{ext}";
-        var fullPath = Path.Combine(usedBooksDir, fileName);
+            var fileName = $"{Guid.NewGuid()}{ext}";
+            var fullPath = Path.Combine(uploadFolder, fileName);
 
-        await using var stream = new FileStream(fullPath, FileMode.Create);
-        await file.CopyToAsync(stream);
+            await using var stream = new FileStream(fullPath, FileMode.Create);
+            await file.CopyToAsync(stream);
 
-        return $"/images/usedbooks/{fileName}";
+            return "/images/usedbooks/" + fileName;
+        }
+        catch (Exception ex)
+        {
+            var msg = $"Không thể lưu file \"{file.FileName}\": {ex.Message}";
+            ModelState.AddModelError(errorKey, msg);
+            TempData["Error"] = msg;
+            return null;
+        }
     }
 }

@@ -1,24 +1,25 @@
 @model Bookstore2k9.Models.ViewModels.UsedBookListViewModel
 @{
     ViewData["Title"] = "Sách cũ Pass rẻ cho 2k9";
+    var qf = Model.QuickFilter ?? "";
 }
 
 <div class="bg-white rounded-4 border p-4 p-lg-5 mb-4 shadow-sm">
     <div class="row align-items-center g-4">
         <div class="col-lg-8">
             <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 mb-2 fw-semibold">
-                <i class="bi bi-recycle me-1"></i>GÓC PASS SÁCH CŨ TIẾT KIỆM • GIẢM ĐẾN 60%
+                <i class="bi bi-recycle me-1"></i>GÓC PASS SÁCH CŨ TIẾT KIỆM • KIỂM ĐỊNH ẢNH THẬT 100%
             </span>
             <h1 class="h2 fw-bold mb-2">
                 <i class="bi bi-book-half text-success me-2"></i>Tủ Sách Cũ Pass Rẻ Cho Học Sinh 2k9
             </h1>
             <p class="text-muted mb-0">
-                Sách luyện thi đã qua sử dụng còn mới đẹp, được kiểm duyệt tình trạng rõ ràng — giúp sĩ tử 2k9 tiết kiệm tối đa chi phí ôn thi THPT.
+                Mỗi cuốn đều có phiếu kiểm định bìa, mức độ viết note và ảnh chụp thật bên trong. Hỗ trợ đặt giữ sách 24h trước khi chốt đơn.
             </p>
         </div>
         <div class="col-lg-4 text-lg-end">
             <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 px-3 py-2">
-                @Model.UsedBooks.Count(u => !u.IsSold) cuốn đang còn hàng
+                @Model.UsedBooks.Count(u => !u.IsSold && !u.IsReserved) cuốn đang còn hàng
             </span>
         </div>
     </div>
@@ -26,6 +27,7 @@
     <hr class="my-4" />
 
     <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <input type="hidden" name="quickFilter" value="@Model.QuickFilter" />
         <div class="col-md-3">
             <label class="form-label small fw-semibold">Môn học</label>
             <select name="categoryId" class="form-select">
@@ -41,12 +43,13 @@
             <select name="status" class="form-select">
                 <option value="">-- Tất cả trạng thái --</option>
                 <option value="available" selected="@(Model.Status == "available")">Còn hàng</option>
+                <option value="reserved" selected="@(Model.Status == "reserved")">Đang giữ (24h)</option>
                 <option value="sold" selected="@(Model.Status == "sold")">Đã bán</option>
             </select>
         </div>
         <div class="col-md-4">
             <label class="form-label small fw-semibold">Tìm kiếm sách cũ</label>
-            <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tên sách, tình trạng, mô tả..." />
+            <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tên sách, tình trạng, ghi chú..." />
         </div>
         <div class="col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary flex-fill fw-semibold">
@@ -57,81 +60,126 @@
             </a>
         </div>
     </form>
+
+    <hr class="my-3" />
+
+    <!-- Bộ lọc nhanh (Quick Filter Pills) -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="small fw-semibold text-muted me-1"><i class="bi bi-lightning-fill text-warning me-1"></i>Lọc nhanh:</span>
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-status="@Model.Status"
+           asp-route-keyword="@Model.Keyword"
+           class="btn quick-filter-pill @(string.IsNullOrEmpty(qf) ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
+            <i class="bi bi-grid"></i>Tất cả
+        </a>
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="available"
+           class="btn quick-filter-pill @(qf == "available" ? "btn-success text-white" : "btn-outline-secondary bg-light text-dark")">
+            <i class="bi bi-check-circle"></i>Còn hàng
+        </a>
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-status="@Model.Status"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="clean"
+           class="btn quick-filter-pill @(qf == "clean" ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
+            <i class="bi bi-stars"></i>Sạch như mới (Chưa viết)
+        </a>
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-status="@Model.Status"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="hasnote"
+           class="btn quick-filter-pill @(qf == "hasnote" ? "btn-accent" : "btn-outline-secondary bg-light text-dark")">
+            <i class="bi bi-journal-text"></i>Có note giải hay
+        </a>
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-status="@Model.Status"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="under80k"
+           class="btn quick-filter-pill @(qf == "under80k" ? "btn-success text-white" : "btn-outline-secondary bg-light text-dark")">
+            <i class="bi bi-tag"></i>Dưới 80k
+        </a>
+    </div>
 </div>
 
 @if (Model.UsedBooks.Any())
 {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    <div class="book-grid-5">
         @foreach (var item in Model.UsedBooks)
         {
             var savePercent = item.OriginalPrice > item.SalePrice && item.OriginalPrice > 0
                 ? (int)Math.Round((item.OriginalPrice - item.SalePrice) / item.OriginalPrice * 100)
                 : 0;
+            var extraCount = string.IsNullOrWhiteSpace(item.ExtraImages)
+                ? 0
+                : item.ExtraImages.Split(';', StringSplitOptions.RemoveEmptyEntries).Length;
 
-            <div class="col">
-                <div class="book-card h-100 @(item.IsSold ? "opacity-75" : "")" style="@(item.IsSold ? "filter: grayscale(25%);" : "")">
-                    <div class="book-cover-wrap" style="aspect-ratio: 4 / 3;">
+            <div id="used-book-@item.Id">
+                <div class="book-card @(item.IsSold ? "opacity-75" : "")" style="@(item.IsSold ? "filter: grayscale(25%);" : "")">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="book-cover-wrap d-block">
                         <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/placeholder-book.svg" : item.ImageUrl)"
                              alt="@item.Title"
                              onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+
                         @if (item.IsSold)
                         {
-                            <span class="position-absolute top-50 start-50 translate-middle badge bg-dark bg-opacity-75 text-white fs-6 px-4 py-2 rounded-pill shadow">
-                                <i class="bi bi-check-circle-fill me-1"></i>Đã bán
+                            <span class="book-cover-badge book-badge-tl bg-secondary text-white">Đã bán</span>
+                        }
+                        else if (item.IsReserved)
+                        {
+                            <span class="book-cover-badge book-badge-tl bg-warning text-dark">Đang giữ</span>
+                        }
+                        else
+                        {
+                            <span class="book-cover-badge book-badge-tl bg-success text-white">Còn hàng</span>
+                        }
+
+                        @if (extraCount > 0)
+                        {
+                            <span class="book-cover-badge book-badge-bl book-badge-extra">
+                                +@extraCount ảnh
                             </span>
                         }
-                        else if (savePercent > 0)
-                        {
-                            <span class="book-discount-badge bg-success">-@savePercent%</span>
-                        }
-                    </div>
 
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <div class="d-flex flex-wrap gap-1 mb-2">
+                        @if (savePercent > 0)
+                        {
+                            <span class="book-cover-badge book-badge-br book-badge-discount">-@savePercent%</span>
+                        }
+                    </a>
+
+                    <div class="book-card-body">
+                        <!-- 1. Một dòng tag nhỏ -->
+                        <div class="book-meta-line">
                             @if (item.Category != null)
                             {
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                    <i class="bi @item.Category.IconClass me-1"></i>@item.Category.Name
-                                </span>
+                                <span class="badge bg-primary-subtle text-primary me-1">@item.Category.Name</span>
                             }
-                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
-                                <i class="bi bi-stars me-1"></i>@item.Condition
-                            </span>
-                            @if (item.IsSold)
+                            <span class="text-muted">@item.Condition</span>
+                        </div>
+
+                        <!-- 2. Tiêu đề sách tối đa 2 dòng -->
+                        <h6 class="fw-bold book-title-clamp">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
+                        </h6>
+
+                        <!-- 3. Giá pass & giá gốc cùng hàng -->
+                        <div class="d-flex align-items-baseline gap-2 mt-auto pt-1">
+                            <span class="price-sale @(item.IsSold ? "text-secondary" : "")">@item.SalePrice.ToString("N0")đ</span>
+                            @if (item.OriginalPrice > item.SalePrice)
                             {
-                                <span class="badge bg-secondary text-white">Đã bán</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">Còn hàng</span>
+                                <span class="price-original">@item.OriginalPrice.ToString("N0")đ</span>
                             }
                         </div>
 
-                        <h6 class="fw-bold mb-2">@item.Title</h6>
-                        <p class="small text-muted mb-3 flex-grow-1">@item.Description</p>
-
-                        <div class="mt-auto">
-                            <div class="d-flex align-items-baseline gap-2 mb-3">
-                                <span class="price-sale @(item.IsSold ? "text-secondary" : "text-success")">@item.SalePrice.ToString("N0")đ</span>
-                                @if (item.OriginalPrice > item.SalePrice)
-                                {
-                                    <span class="price-original">@item.OriginalPrice.ToString("N0")đ</span>
-                                }
-                            </div>
-
-                            @if (item.IsSold)
-                            {
-                                <button type="button" class="btn btn-secondary btn-sm w-100 rounded-pill" disabled>
-                                    <i class="bi bi-bag-x me-1"></i>Đã bán
-                                </button>
-                            }
-                            else
-                            {
-                                <a href="@item.ContactLink" target="_blank" rel="noopener" class="btn btn-accent btn-sm w-100 rounded-pill">
-                                    <i class="bi bi-chat-dots-fill me-1"></i>Liên hệ mua qua Zalo/FB
-                                </a>
-                            }
-                        </div>
+                        <!-- 4. Một nút hành động gọn -->
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn @(item.IsSold ? "btn-outline-secondary" : "btn-primary") btn-sm w-100 rounded-pill fw-semibold">
+                            Xem chi tiết
+                        </a>
                     </div>
                 </div>
             </div>

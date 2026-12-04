@@ -21,10 +21,26 @@ public class UsedBook
 
     public Category? Category { get; set; }
 
-    [Required(ErrorMessage = "Vui lòng nhập tình trạng sách")]
+    [Required(ErrorMessage = "Vui lòng nhập tình trạng tổng quan")]
     [StringLength(120)]
-    [Display(Name = "Tình trạng sách")]
+    [Display(Name = "Tình trạng tổng quan")]
     public string Condition { get; set; } = string.Empty;
+
+    [StringLength(250)]
+    [Display(Name = "Tình trạng bìa & gáy")]
+    public string CoverCondition { get; set; } = string.Empty;
+
+    [StringLength(250)]
+    [Display(Name = "Mức độ viết / ghi chú")]
+    public string WritingLevel { get; set; } = string.Empty;
+
+    [StringLength(300)]
+    [Display(Name = "Quà tặng / Note đi kèm")]
+    public string? BonusNote { get; set; }
+
+    [Range(2015, 2030, ErrorMessage = "Năm xuất bản không hợp lệ")]
+    [Display(Name = "Năm xuất bản")]
+    public int? PublishYear { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập giá bìa")]
     [Range(0, 10000000, ErrorMessage = "Giá bìa không hợp lệ")]
@@ -39,8 +55,12 @@ public class UsedBook
     public decimal SalePrice { get; set; }
 
     [StringLength(500)]
-    [Display(Name = "Ảnh bìa / ảnh chụp thật")]
+    [Display(Name = "Ảnh bìa chính")]
     public string ImageUrl { get; set; } = "/images/placeholder-book.svg";
+
+    [StringLength(2000)]
+    [Display(Name = "Ảnh chụp bên trong (cách nhau bởi ;)")]
+    public string? ExtraImages { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập mô tả tình trạng chi tiết")]
     [Display(Name = "Mô tả chi tiết")]
@@ -50,6 +70,21 @@ public class UsedBook
     [StringLength(500)]
     [Display(Name = "Link liên hệ (Zalo/FB)")]
     public string ContactLink { get; set; } = string.Empty;
+
+    [Display(Name = "Sách mới tương ứng")]
+    public int? RelatedBookId { get; set; }
+
+    public Book? RelatedBook { get; set; }
+
+    [Display(Name = "Đang giữ tạm thời")]
+    public bool IsReserved { get; set; }
+
+    [StringLength(150)]
+    [Display(Name = "Người đặt giữ (Tên + SĐT/Zalo)")]
+    public string? ReservedBy { get; set; }
+
+    [Display(Name = "Thời gian đặt giữ")]
+    public DateTime? ReservedAt { get; set; }
 
     [Display(Name = "Đã bán")]
     public bool IsSold { get; set; }

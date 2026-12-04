@@ -27,6 +27,7 @@ public class HomeController : Controller
         var featuredBooks = await _context.Books
             .AsNoTracking()
             .Include(b => b.Category)
+            .Include(b => b.PreviewPages)
             .Where(b => b.IsActive && b.IsFeatured)
             .OrderByDescending(b => b.CreatedAt)
             .Take(8)
@@ -37,6 +38,7 @@ public class HomeController : Controller
             featuredBooks = await _context.Books
                 .AsNoTracking()
                 .Include(b => b.Category)
+                .Include(b => b.PreviewPages)
                 .Where(b => b.IsActive)
                 .OrderByDescending(b => b.CreatedAt)
                 .Take(8)
@@ -49,7 +51,7 @@ public class HomeController : Controller
             .Include(d => d.RecommendedBook)
             .Where(d => d.IsActive)
             .OrderByDescending(d => d.CreatedAt)
-            .Take(6)
+            .Take(8)
             .ToListAsync();
 
         var vm = new HomeViewModel
@@ -82,6 +84,7 @@ public class HomeController : Controller
         var booksQuery = _context.Books
             .AsNoTracking()
             .Include(b => b.Category)
+            .Include(b => b.PreviewPages)
             .Where(b => b.IsActive);
 
         var docsQuery = _context.Documents

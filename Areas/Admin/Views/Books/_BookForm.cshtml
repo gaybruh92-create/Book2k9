@@ -20,11 +20,12 @@
         </div>
 
         <div class="mb-2">
-            <label class="form-label small fw-semibold">Upload ảnh từ máy tính</label>
-            <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm"
+            <label for="coverFileInput" class="form-label small fw-semibold">Upload ảnh từ máy tính</label>
+            <input type="file" name="coverFile" id="coverFileInput" class="form-control form-control-sm"
                    accept=".jpg,.jpeg,.png,.webp,.gif,.svg"
                    onchange="previewImage(this)" />
             <div class="form-text">JPG, PNG, WebP, SVG — tối đa 5MB</div>
+            <span class="text-danger small">@Html.ValidationMessage("coverFile")</span>
         </div>
 
         <div class="mb-2">
@@ -74,7 +75,7 @@
                 <span asp-validation-for="TargetLevel" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label asp-for="OriginalPrice" class="form-label fw-semibold"></label>
                 <div class="input-group">
                     <input asp-for="OriginalPrice" type="number" class="form-control" placeholder="220000" min="0" />
@@ -83,7 +84,7 @@
                 <span asp-validation-for="OriginalPrice" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label asp-for="SalePrice" class="form-label fw-semibold"></label>
                 <div class="input-group">
                     <input asp-for="SalePrice" type="number" class="form-control" placeholder="149000" min="0" />
@@ -92,7 +93,16 @@
                 <span asp-validation-for="SalePrice" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <label asp-for="StockQuantity" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <input asp-for="StockQuantity" type="number" class="form-control" placeholder="50" min="0" max="10000" />
+                    <span class="input-group-text">quyển</span>
+                </div>
+                <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-3">
                 <label class="form-label fw-semibold d-block">&nbsp;</label>
                 <div class="d-flex flex-column gap-2">
                     <div class="form-check form-switch">
@@ -115,27 +125,103 @@
                 <span asp-validation-for="AffiliateUrl" class="text-danger small"></span>
             </div>
 
+            <div class="col-md-8">
+                <label asp-for="PreviewUrl" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-file-earmark-pdf"></i></span>
+                    <input asp-for="PreviewUrl" class="form-control" placeholder="https://drive.google.com/... (link đọc thử mục lục)" />
+                </div>
+                <span asp-validation-for="PreviewUrl" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="RatingScore" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text text-warning"><i class="bi bi-star-fill"></i></span>
+                    <input asp-for="RatingScore" type="number" step="0.1" min="0" max="5" class="form-control" placeholder="4.9"
+                           value="@Model.RatingScore.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)" />
+                    <span class="input-group-text">/ 5.0</span>
+                </div>
+                <span asp-validation-for="RatingScore" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="TargetAudience" class="form-label fw-semibold"></label>
+                <textarea asp-for="TargetAudience" class="form-control" rows="3"
+                          placeholder="Nên mua nếu: học sinh mất gốc cần lấy lại nền tảng 8+..."></textarea>
+                <span asp-validation-for="TargetAudience" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="NotSuitableFor" class="form-label fw-semibold"></label>
+                <textarea asp-for="NotSuitableFor" class="form-control" rows="3"
+                          placeholder="Không nên mua nếu: bạn đã nắm chắc nền tảng và chỉ cần luyện đề..."></textarea>
+                <span asp-validation-for="NotSuitableFor" class="text-danger small"></span>
+            </div>
+
             <div class="col-12">
                 <label asp-for="Description" class="form-label fw-semibold"></label>
                 <textarea asp-for="Description" class="form-control" rows="4"
                           placeholder="Mô tả chi tiết nội dung sách, đối tượng sử dụng, đặc điểm nổi bật..."></textarea>
                 <span asp-validation-for="Description" class="text-danger small"></span>
             </div>
+
+            <!-- Khu vực Quản lý trang đọc thử -->
+            <div class="col-12 mt-4">
+                <div class="p-3 p-lg-4 rounded-4 border bg-light">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1 text-primary">
+                                <i class="bi bi-book-half me-2"></i>Quản lý trang đọc thử (Book Preview Pages)
+                            </h6>
+                            <p class="small text-muted mb-0">Upload ảnh chụp các trang mẫu (lưu vào <code>wwwroot/images/books/previews/</code>) và nhập chú thích cho từng trang.</p>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">@Model.PreviewPages.Count trang đã đăng</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Chọn nhiều ảnh trang đọc thử mới</label>
+                        <input type="file"
+                               name="previewFiles"
+                               id="previewFilesInput"
+                               class="form-control form-control-sm"
+                               accept="image/*"
+                               multiple
+                               onchange="renderNewPreviewInputs(this)" />
+                        <span class="text-danger small">@Html.ValidationMessage("previewFiles")</span>
+                    </div>
+
+                    <div id="newPreviewPagesContainer" class="d-grid gap-2 mb-3"></div>
+
+                    @if (Model.PreviewPages.Any())
+                    {
+                        <div class="small fw-semibold mb-2">Danh sách trang đọc thử đã đăng:</div>
+                        <div class="row g-3">
+                            @foreach (var p in Model.PreviewPages.OrderBy(x => x.PageOrder))
+                            {
+                                <div class="col-md-6">
+                                    <div class="p-2 bg-white rounded-3 border d-flex gap-3 align-items-center">
+                                        <input type="hidden" name="existingPageIds" value="@p.Id" />
+                                        <a href="@p.ImageUrl" target="_blank" class="flex-shrink-0">
+                                            <img src="@p.ImageUrl" alt="Trang @p.PageOrder" class="rounded border" style="width: 64px; height: 84px; object-fit: cover;" />
+                                        </a>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <label class="small text-muted text-nowrap">Thứ tự:</label>
+                                                <input type="number" name="existingPageOrders" value="@p.PageOrder" min="1" class="form-control form-control-sm" style="width: 70px;" />
+                                            </div>
+                                            <input type="text" name="existingPageCaptions" value="@p.Caption" class="form-control form-control-sm" placeholder="Chú thích trang..." />
+                                        </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm flex-shrink-0" title="Xóa trang này" onclick="deletePreviewPage(@p.Id)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function previewImage(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    document.getElementById('bookImagePreview').src = e.target.result;
-                    document.getElementById('ImageUrl').value = '';
-                };
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-    </script>
-}

@@ -1,0 +1,338 @@
+@model Bookstore2k9.Models.ViewModels.StudentAuthPageViewModel
+@{
+    ViewData["Title"] = Model.ActiveTab == "register" ? "Đăng ký tài khoản học viên" : "Đăng nhập học viên 2k9";
+    var isRegister = Model.ActiveTab == "register";
+}
+
+<div class="row justify-content-center my-2 my-md-4">
+    <div class="col-lg-10 col-xl-9">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <!-- Banner rút gọn cho màn hình mobile -->
+            <div class="d-md-none p-3 text-white d-flex align-items-center justify-content-between gap-2"
+                 style="background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);">
+                <div>
+                    <span class="badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold mb-1" style="font-size: 0.7rem;">
+                        <i class="bi bi-mortarboard-fill me-1"></i>TÀI KHOẢN SĨ TỬ 2K9
+                    </span>
+                    <div class="fw-bold small">Lưu tủ sách &amp; đặt giữ sách cũ 24h</div>
+                </div>
+                <i class="bi bi-shield-check text-info fs-3 flex-shrink-0"></i>
+            </div>
+
+            <div class="row g-0">
+                <!-- Cột giới thiệu bên trái (Desktop / Tablet) -->
+                <div class="col-md-5 p-4 p-lg-5 text-white d-none d-md-flex flex-column justify-content-between"
+                     style="background: linear-gradient(155deg, #0f172a 0%, #1d4ed8 60%, #0284c7 100%);">
+                    <div>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold mb-3">
+                            <i class="bi bi-mortarboard-fill me-1"></i>TÀI KHOẢN SĨ TỬ 2K9
+                        </span>
+                        <h2 class="h3 fw-bold mb-3">Lưu Tủ Sách Ôn Thi &amp; Theo Dõi Đơn Pass Sách Cũ</h2>
+                        <ul class="list-unstyled small d-grid gap-2 text-white-50">
+                            <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Lưu sách quan tâm đồng bộ trên mọi thiết bị</li>
+                            <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Tự động điền thông tin khi đặt giữ sách cũ 24h</li>
+                            <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Quản lý danh sách sách cũ đã đặt giữ dễ dàng</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-25 small mt-4">
+                        <i class="bi bi-shield-check text-info me-1"></i>
+                        Đăng nhập nhanh 1 chạm bằng Google / Facebook hoặc đăng ký miễn phí chỉ trong 10 giây.
+                    </div>
+                </div>
+
+                <!-- Cột form bên phải -->
+                <div class="col-md-7 p-3 p-sm-4 p-lg-5 bg-white">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger small rounded-3">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                        </div>
+                    }
+
+                    <!-- 2 nút đăng nhập mạng xã hội -->
+                    <div class="d-grid gap-2 mb-4">
+                        @if (Model.GoogleConfigured)
+                        {
+                            <form asp-action="ExternalLogin" method="post">
+                                <input type="hidden" name="provider" value="Google" />
+                                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                <button type="submit" class="btn btn-outline-danger w-100 py-2 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2">
+                                    <i class="bi bi-google fs-5"></i>
+                                    <span>Tiếp tục với Google</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-danger w-100 py-2 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2 js-quick-social-btn"
+                                    data-provider="Google">
+                                <i class="bi bi-google fs-5"></i>
+                                <span>Tiếp tục với Google</span>
+                            </button>
+                        }
+
+                        @if (Model.FacebookConfigured)
+                        {
+                            <form asp-action="ExternalLogin" method="post">
+                                <input type="hidden" name="provider" value="Facebook" />
+                                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                <button type="submit" class="btn btn-outline-primary w-100 py-2 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2">
+                                    <i class="bi bi-facebook fs-5"></i>
+                                    <span>Tiếp tục với Facebook</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-primary w-100 py-2 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2 js-quick-social-btn"
+                                    data-provider="Facebook">
+                                <i class="bi bi-facebook fs-5"></i>
+                                <span>Tiếp tục với Facebook</span>
+                            </button>
+                        }
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 my-3">
+                        <hr class="flex-grow-1" />
+                        <span class="small text-muted fw-semibold">Hoặc dùng Email</span>
+                        <hr class="flex-grow-1" />
+                    </div>
+
+                    <!-- Tab chuyển Đăng nhập / Đăng ký -->
+                    <ul class="nav nav-pills nav-fill bg-light p-1 rounded-pill mb-4" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill fw-semibold @(!isRegister ? "active" : "")"
+                                    id="tab-login-btn" data-bs-toggle="pill" data-bs-target="#pane-login" type="button" role="tab">
+                                Đăng nhập
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill fw-semibold @(isRegister ? "active" : "")"
+                                    id="tab-register-btn" data-bs-toggle="pill" data-bs-target="#pane-register" type="button" role="tab">
+                                Đăng ký mới
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+                    <div class="tab-content">
+                        <!-- Form Đăng nhập -->
+                        <div class="tab-pane fade @(!isRegister ? "show active" : "")" id="pane-login" role="tabpanel">
+                            <form asp-action="Login" method="post">
+                                <input type="hidden" asp-for="Login.ReturnUrl" />
+                                <div class="mb-3">
+                                    <label asp-for="Login.Email" class="form-label small fw-semibold"></label>
+                                    <input asp-for="Login.Email" class="form-control" placeholder="hocsinh2k9@gmail.com" />
+                                    <span asp-validation-for="Login.Email" class="text-danger small"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="Login.Password" class="form-label small fw-semibold"></label>
+                                    <input asp-for="Login.Password" class="form-control" placeholder="••••••••" />
+                                    <span asp-validation-for="Login.Password" class="text-danger small"></span>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input asp-for="Login.RememberMe" class="form-check-input" />
+                                    <label asp-for="Login.RememberMe" class="form-check-label small">Ghi nhớ đăng nhập</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-semibold">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập ngay
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Form Đăng ký -->
+                        <div class="tab-pane fade @(isRegister ? "show active" : "")" id="pane-register" role="tabpanel">
+                            <form asp-action="Register" method="post">
+                                <input type="hidden" asp-for="Register.ReturnUrl" />
+                                <div class="mb-3">
+                                    <label asp-for="Register.FullName" class="form-label small fw-semibold"></label>
+                                    <input asp-for="Register.FullName" class="form-control" placeholder="Nguyễn Minh Anh (2k9)" />
+                                    <span asp-validation-for="Register.FullName" class="text-danger small"></span>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-sm-6">
+                                        <label asp-for="Register.Email" class="form-label small fw-semibold"></label>
+                                        <input asp-for="Register.Email" class="form-control" placeholder="email@gmail.com" />
+                                        <span asp-validation-for="Register.Email" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label asp-for="Register.PhoneNumber" class="form-label small fw-semibold"></label>
+                                        <input asp-for="Register.PhoneNumber" class="form-control" placeholder="09xxxxxxxx" />
+                                        <span asp-validation-for="Register.PhoneNumber" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-sm-6">
+                                        <label asp-for="Register.Password" class="form-label small fw-semibold"></label>
+                                        <input asp-for="Register.Password" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                                        <span asp-validation-for="Register.Password" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label asp-for="Register.ConfirmPassword" class="form-label small fw-semibold"></label>
+                                        <input asp-for="Register.ConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+                                        <span asp-validation-for="Register.ConfirmPassword" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-accent w-100 py-2 rounded-pill fw-semibold">
+                                    <i class="bi bi-person-plus-fill me-1"></i>Tạo tài khoản học viên
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal chọn / nhập tài khoản Google hoặc Facebook trên localhost -->
+<div class="modal fade" id="quickSocialModal" tabindex="-1" aria-labelledby="quickSocialModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom bg-light py-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span id="quickSocialBrandCircle" class="social-brand-circle">
+                        <i id="quickSocialBrandIcon" class="bi bi-google"></i>
+                    </span>
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0" id="quickSocialModalTitle">Đăng nhập bằng Google</h6>
+                        <div class="small text-muted" style="font-size: 0.76rem;">Chọn tài khoản để tiếp tục tới Bookstore</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="small text-muted fw-semibold mb-2">Chọn nhanh tài khoản học viên 2k9:</div>
+                <div id="quickSocialPresetList" class="d-grid gap-2 mb-3"></div>
+
+                <div class="d-flex align-items-center gap-2 my-3">
+                    <hr class="flex-grow-1" />
+                    <span class="small text-muted fw-semibold">Hoặc sử dụng tài khoản khác</span>
+                    <hr class="flex-grow-1" />
+                </div>
+
+                <form id="quickSocialForm" asp-action="QuickSocialLogin" method="post">
+                    <input type="hidden" name="provider" id="quickSocialProviderInput" value="Google" />
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+
+                    <div class="mb-2">
+                        <label for="quickSocialNameInput" class="form-label small fw-semibold mb-1">Họ và tên hiển thị</label>
+                        <input type="text"
+                               id="quickSocialNameInput"
+                               name="fullName"
+                               class="form-control"
+                               placeholder="VD: Trần Minh Anh (2k9)"
+                               maxlength="120"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quickSocialEmailInput" class="form-label small fw-semibold mb-1">Email tài khoản</label>
+                        <input type="email"
+                               id="quickSocialEmailInput"
+                               name="email"
+                               class="form-control"
+                               placeholder="minhanh.2k9@gmail.com"
+                               maxlength="150"
+                               required />
+                    </div>
+
+                    <button type="submit" id="quickSocialSubmitBtn" class="btn btn-primary w-100 py-2 rounded-pill fw-semibold">
+                        Tiếp tục
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const modalEl = document.getElementById('quickSocialModal');
+            if (!modalEl || typeof bootstrap === 'undefined') return;
+
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            const brandCircle = document.getElementById('quickSocialBrandCircle');
+            const brandIcon = document.getElementById('quickSocialBrandIcon');
+            const modalTitle = document.getElementById('quickSocialModalTitle');
+            const presetList = document.getElementById('quickSocialPresetList');
+            const providerInput = document.getElementById('quickSocialProviderInput');
+            const nameInput = document.getElementById('quickSocialNameInput');
+            const emailInput = document.getElementById('quickSocialEmailInput');
+            const submitBtn = document.getElementById('quickSocialSubmitBtn');
+            const form = document.getElementById('quickSocialForm');
+
+            const PRESETS = {
+                Google: {
+                    title: 'Đăng nhập bằng Google',
+                    iconClass: 'bi bi-google text-danger',
+                    circleClass: 'social-brand-circle is-google',
+                    submitClass: 'btn btn-danger w-100 py-2 rounded-pill fw-semibold',
+                    emailPlaceholder: 'hocsinh2k9@gmail.com',
+                    accounts: [
+                        { name: 'Nguyễn Minh Anh (2k9)', email: 'minhanh.2k9@gmail.com', initial: 'M', color: '#ea4335' },
+                        { name: 'Lê Hoàng Nam (2k9)', email: 'hoangnam.thpt2k9@gmail.com', initial: 'H', color: '#4285f4' }
+                    ]
+                },
+                Facebook: {
+                    title: 'Đăng nhập bằng Facebook',
+                    iconClass: 'bi bi-facebook text-primary',
+                    circleClass: 'social-brand-circle is-facebook',
+                    submitClass: 'btn btn-primary w-100 py-2 rounded-pill fw-semibold',
+                    emailPlaceholder: 'hocsinh2k9@facebook.com',
+                    accounts: [
+                        { name: 'Nguyễn Minh Anh (2k9)', email: 'minhanh.fb2k9@facebook.com', initial: 'M', color: '#1877f2' },
+                        { name: 'Phạm Thảo Vy (2k9)', email: 'thaovy.2k9@gmail.com', initial: 'T', color: '#0ea5e9' }
+                    ]
+                }
+            };
+
+            function openProviderModal(provider) {
+                const cfg = PRESETS[provider] || PRESETS.Google;
+                providerInput.value = provider;
+                modalTitle.textContent = cfg.title;
+                brandIcon.className = cfg.iconClass;
+                brandCircle.className = cfg.circleClass;
+                submitBtn.className = cfg.submitClass;
+                emailInput.placeholder = cfg.emailPlaceholder;
+                nameInput.value = '';
+                emailInput.value = '';
+
+                presetList.innerHTML = '';
+                cfg.accounts.forEach(acc => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'social-account-option';
+                    btn.innerHTML =
+                        '<span class="social-avatar-badge" style="background:' + acc.color + ';">' + acc.initial + '</span>' +
+                        '<div class="text-start flex-grow-1 min-w-0">' +
+                            '<div class="fw-bold small text-dark text-truncate">' + acc.name + '</div>' +
+                            '<div class="text-muted text-truncate" style="font-size:0.76rem;">' + acc.email + '</div>' +
+                        '</div>' +
+                        '<i class="bi bi-chevron-right text-muted"></i>';
+
+                    btn.addEventListener('click', function () {
+                        nameInput.value = acc.name;
+                        emailInput.value = acc.email;
+                        form.submit();
+                    });
+                    presetList.appendChild(btn);
+                });
+
+                modal.show();
+            }
+
+            document.querySelectorAll('.js-quick-social-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    openProviderModal(this.dataset.provider || 'Google');
+                });
+            });
+        })();
+    </script>
+}

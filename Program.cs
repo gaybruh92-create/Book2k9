@@ -1,18 +1,27 @@
 using Bookstore2k9.Data;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Bookstore2k9.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<Bookstore2k9.Services.SiteInfoService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<SiteInfoService>();
+builder.Services.AddScoped<StudentAuthService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
+var authBuilder = builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = AuthSchemes.AdminCookie;
+        options.DefaultAuthenticateScheme = AuthSchemes.AdminCookie;
+        options.DefaultChallengeScheme = AuthSchemes.AdminCookie;
+    })
+    .AddCookie(AuthSchemes.AdminCookie, options =>
     {
         options.LoginPath = "/Admin/Account/Login";
         options.LogoutPath = "/Admin/Account/Logout";
@@ -20,7 +29,53 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "Bookstore2k9.AdminAuth";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+    })
+    .AddCookie(AuthSchemes.StudentCookie, options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Account/Login";
+        options.Cookie.Name = "Bookstore2k9.StudentAuth";
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.SlidingExpiration = true;
+    })
+    .AddCookie(AuthSchemes.ExternalCookie, options =>
+    {
+        options.Cookie.Name = "Bookstore2k9.ExternalTemp";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
     });
+
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"]?.Trim();
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]?.Trim();
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authBuilder.AddGoogle(options =>
+    {
+        options.SignInScheme = AuthSchemes.ExternalCookie;
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.ClaimActions.MapJsonKey("picture", "picture");
+        options.Events.OnRemoteFailure = context =>
+        {
+            var reason = context.Failure?.Message ?? "Đăng nhập Google đã bị hủy hoặc thất bại.";
+            context.Response.Redirect("/Account/ExternalLoginCallback?remoteError=" + Uri.EscapeDataString(reason));
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
+    });
+}
+
+var fbAppId = builder.Configuration["Authentication:Facebook:AppId"];
+var fbAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+if (!string.IsNullOrWhiteSpace(fbAppId) && !string.IsNullOrWhiteSpace(fbAppSecret))
+{
+    authBuilder.AddFacebook(options =>
+    {
+        options.SignInScheme = AuthSchemes.ExternalCookie;
+        options.AppId = fbAppId;
+        options.AppSecret = fbAppSecret;
+    });
+}
 
 builder.Services.AddAuthorization();
 

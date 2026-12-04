@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <rect width="600" height="450" rx="16" fill="#f8fafc"/>
+  <rect x="28" y="24" width="544" height="402" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="28" y="24" width="544" height="58" rx="12" fill="#ea580c"/>
+  <text x="52" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">ẢNH CHỤP THẬT TRANG TRONG</text>
+  <text x="52" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Sơ đồ tư duy giai đoạn 1945–1975</text>
+  <line x1="52" y1="138" x2="548" y2="138" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="52" y="158" width="496" height="16" rx="4" fill="#e2e8f0"/>
+  <rect x="52" y="188" width="460" height="16" rx="4" fill="#e2e8f0"/>
+  <rect x="52" y="218" width="480" height="16" rx="4" fill="#e2e8f0"/>
+  <rect x="52" y="256" width="496" height="72" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="72" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#92400e">Màu sắc rõ nét, chưa ghi chú</text>
+  <rect x="52" y="352" width="380" height="14" rx="4" fill="#e2e8f0"/>
+  <rect x="52" y="378" width="320" height="14" rx="4" fill="#e2e8f0"/>
+</svg>

@@ -1,15 +1,18 @@
 @model Bookstore2k9.Models.UsedBook
 @{
     var currentImageUrl = string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl;
+    var existingExtras = string.IsNullOrWhiteSpace(Model.ExtraImages)
+        ? Array.Empty<string>()
+        : Model.ExtraImages.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
 
-<div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+<div asp-validation-summary="All" class="alert alert-danger small rounded-3"></div>
 
 <div class="row g-4">
-    <!-- Cột trái: Ảnh chụp thật -->
-    <div class="col-lg-3">
-        <label class="form-label fw-semibold small">Ảnh chụp thật / Ảnh bìa</label>
-        <div class="rounded-3 overflow-hidden border bg-light mb-2 text-center" style="aspect-ratio: 3/4; max-height: 280px;">
+    <!-- Cột trái: Ảnh bìa chính & Ảnh chụp bên trong -->
+    <div class="col-lg-4">
+        <label class="form-label fw-semibold small">Ảnh bìa chính</label>
+        <div class="rounded-3 overflow-hidden border bg-light mb-2 text-center" style="aspect-ratio: 3/4; max-height: 260px;">
             <img id="usedBookImagePreview"
                  src="@currentImageUrl"
                  alt="Ảnh sách cũ"
@@ -19,22 +22,61 @@
         </div>
 
         <div class="mb-2">
-            <label class="form-label small fw-semibold">Upload ảnh từ máy tính</label>
-            <input type="file" name="imageFile" id="usedBookImageFileInput" class="form-control form-control-sm"
+            <label class="form-label small fw-semibold">Upload ảnh bìa chính</label>
+            <input type="file" name="coverFile" id="usedBookImageFileInput" class="form-control form-control-sm"
                    accept=".jpg,.jpeg,.png,.webp,.gif,.svg"
                    onchange="previewUsedBookImage(this)" />
-            <div class="form-text">Lưu vào <code>wwwroot/images/usedbooks/</code> (tối đa 5MB)</div>
+            <span class="text-danger small">@Html.ValidationMessage("coverFile")</span>
         </div>
 
-        <div class="mb-2">
-            <label asp-for="ImageUrl" class="form-label small fw-semibold">Hoặc nhập URL ảnh</label>
+        <div class="mb-3">
+            <label asp-for="ImageUrl" class="form-label small fw-semibold">Hoặc nhập URL ảnh bìa</label>
             <input asp-for="ImageUrl" class="form-control form-control-sm" placeholder="/images/usedbooks/..."
                    oninput="document.getElementById('usedBookImagePreview').src = this.value || '/images/placeholder-book.svg'" />
+            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
         </div>
+
+        <hr />
+
+        <div class="mb-2">
+            <label class="form-label small fw-semibold">Upload nhiều ảnh chụp bên trong sách</label>
+            <input type="file" name="extraImageFiles" id="extraImageFilesInput" class="form-control form-control-sm"
+                   accept=".jpg,.jpeg,.png,.webp,.gif,.svg" multiple
+                   onchange="previewExtraImages(this)" />
+            <div class="form-text">Chọn cùng lúc nhiều ảnh (lưu vào <code>wwwroot/images/usedbooks/</code>)</div>
+            <span class="text-danger small">@Html.ValidationMessage("extraImageFiles")</span>
+        </div>
+
+        @if (Model.Id > 0)
+        {
+            <div class="form-check mb-2">
+                <input type="checkbox" class="form-check-input" id="replaceExtraImages" name="replaceExtraImages" value="true" />
+                <label class="form-check-label small" for="replaceExtraImages">Thay thế toàn bộ ảnh bên trong cũ khi upload mới</label>
+            </div>
+        }
+
+        <div class="mb-2">
+            <label asp-for="ExtraImages" class="form-label small fw-semibold"></label>
+            <textarea asp-for="ExtraImages" class="form-control form-control-sm" rows="2" placeholder="/images/usedbooks/page-1.svg;/images/usedbooks/page-2.svg"></textarea>
+        </div>
+
+        @if (existingExtras.Length > 0)
+        {
+            <div class="d-flex flex-wrap gap-2 mt-2" id="extraImagesPreviewList">
+                @foreach (var img in existingExtras)
+                {
+                    <img src="@img" alt="Ảnh trong" class="rounded border" style="width: 56px; height: 56px; object-fit: cover;" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2 mt-2" id="extraImagesPreviewList"></div>
+        }
     </div>
 
-    <!-- Cột phải: Thông tin sách cũ -->
-    <div class="col-lg-9">
+    <!-- Cột phải: Thông tin kiểm định & Trạng thái -->
+    <div class="col-lg-8">
         <div class="row g-3">
             <div class="col-12">
                 <label asp-for="Title" class="form-label fw-semibold"></label>
@@ -42,7 +84,7 @@
                 <span asp-validation-for="Title" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <label asp-for="CategoryId" class="form-label fw-semibold"></label>
                 <select asp-for="CategoryId" asp-items="@ViewBag.Categories" class="form-select">
                     <option value="">-- Chọn môn học --</option>
@@ -50,19 +92,31 @@
                 <span asp-validation-for="CategoryId" class="text-danger small"></span>
             </div>
 
+            <div class="col-md-5">
+                <label asp-for="RelatedBookId" class="form-label fw-semibold"></label>
+                <select asp-for="RelatedBookId" asp-items="@ViewBag.Books" class="form-select">
+                    <option value="">-- Không gắn sách mới --</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="PublishYear" class="form-label fw-semibold"></label>
+                <input asp-for="PublishYear" type="number" class="form-control" min="2015" max="2030" placeholder="2026" />
+                <span asp-validation-for="PublishYear" class="text-danger small"></span>
+            </div>
+
             <div class="col-md-6">
                 <label asp-for="Condition" class="form-label fw-semibold"></label>
-                <input asp-for="Condition" class="form-control" placeholder="VD: Mới 95%, Có ghi chú bút chì..." list="conditionSuggestions" />
+                <input asp-for="Condition" class="form-control" placeholder="VD: Mới 95% • Không viết vẽ" list="conditionSuggestions" />
                 <datalist id="conditionSuggestions">
-                    <option value="Mới 98% • Gần như chưa dùng" />
+                    <option value="Mới 98% • Sạch như mới" />
                     <option value="Mới 95% • Không viết vẽ" />
                     <option value="Mới 90% • Có ghi chú bút chì nhẹ" />
-                    <option value="Mới 85% • Đã làm một số trang" />
                 </datalist>
                 <span asp-validation-for="Condition" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label asp-for="OriginalPrice" class="form-label fw-semibold"></label>
                 <div class="input-group">
                     <input asp-for="OriginalPrice" type="number" class="form-control" placeholder="220000" min="0" />
@@ -71,7 +125,7 @@
                 <span asp-validation-for="OriginalPrice" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label asp-for="SalePrice" class="form-label fw-semibold"></label>
                 <div class="input-group">
                     <input asp-for="SalePrice" type="number" class="form-control" placeholder="95000" min="0" />
@@ -80,27 +134,56 @@
                 <span asp-validation-for="SalePrice" class="text-danger small"></span>
             </div>
 
-            <div class="col-md-4 d-flex align-items-end pb-1">
-                <div class="form-check form-switch">
-                    <input asp-for="IsSold" class="form-check-input" role="switch" />
-                    <label asp-for="IsSold" class="form-check-label fw-semibold">Đã bán (tắt = Còn hàng)</label>
-                </div>
+            <div class="col-md-6">
+                <label asp-for="CoverCondition" class="form-label fw-semibold"></label>
+                <input asp-for="CoverCondition" class="form-control" placeholder="Bìa cứng đẹp, đã bọc nilon, không quăn mép..." />
+                <span asp-validation-for="CoverCondition" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="WritingLevel" class="form-label fw-semibold"></label>
+                <input asp-for="WritingLevel" class="form-control" placeholder="Sạch 98%, chỉ gạch chân bút chì nhẹ..." />
+                <span asp-validation-for="WritingLevel" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="BonusNote" class="form-label fw-semibold"></label>
+                <input asp-for="BonusNote" class="form-control" placeholder="VD: Tặng kèm 5 tờ note công thức giải nhanh viết tay..." />
+                <span asp-validation-for="BonusNote" class="text-danger small"></span>
             </div>
 
             <div class="col-12">
                 <label asp-for="ContactLink" class="form-label fw-semibold"></label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-chat-dots"></i></span>
-                    <input asp-for="ContactLink" class="form-control" placeholder="https://zalo.me/... hoặc https://facebook.com/..." />
+                    <input asp-for="ContactLink" class="form-control" placeholder="https://zalo.me/..." />
                 </div>
                 <span asp-validation-for="ContactLink" class="text-danger small"></span>
             </div>
 
             <div class="col-12">
                 <label asp-for="Description" class="form-label fw-semibold"></label>
-                <textarea asp-for="Description" class="form-control" rows="4"
-                          placeholder="Mô tả chi tiết độ mới của giấy, gáy sách, có ghi chú hay quà tặng kèm không..."></textarea>
+                <textarea asp-for="Description" class="form-control" rows="3"
+                          placeholder="Mô tả chi tiết tình trạng sách..."></textarea>
                 <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-center">
+                <div class="form-check form-switch">
+                    <input asp-for="IsSold" class="form-check-input" role="switch" />
+                    <label asp-for="IsSold" class="form-check-label fw-semibold">Đã bán</label>
+                </div>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-center">
+                <div class="form-check form-switch">
+                    <input asp-for="IsReserved" class="form-check-input" role="switch" />
+                    <label asp-for="IsReserved" class="form-check-label fw-semibold">Đang giữ (24h)</label>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <input asp-for="ReservedBy" class="form-control form-control-sm" placeholder="Tên + SĐT người giữ" />
             </div>
         </div>
     </div>

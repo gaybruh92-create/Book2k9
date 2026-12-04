@@ -1,0 +1,312 @@
+@inject Bookstore2k9.Services.StudentAuthService StudentAuth
+@model Bookstore2k9.Models.UsedBook
+@{
+    var currentStudent = await StudentAuth.GetCurrentStudentAsync(Context);
+    ViewData["Title"] = Model.Title;
+    var savePercent = Model.OriginalPrice > Model.SalePrice && Model.OriginalPrice > 0
+        ? (int)Math.Round((Model.OriginalPrice - Model.SalePrice) / Model.OriginalPrice * 100)
+        : 0;
+
+    var galleryImages = new List<string>();
+    var mainImg = string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl;
+    galleryImages.Add(mainImg);
+    if (!string.IsNullOrWhiteSpace(Model.ExtraImages))
+    {
+        foreach (var extra in Model.ExtraImages.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!galleryImages.Contains(extra))
+            {
+                galleryImages.Add(extra);
+            }
+        }
+    }
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-controller="UsedBooks" asp-action="Index">Sách cũ Pass rẻ</a></li>
+        @if (Model.Category != null)
+        {
+            <li class="breadcrumb-item"><a asp-controller="UsedBooks" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category.Name</a></li>
+        }
+        <li class="breadcrumb-item active text-truncate" style="max-width: 280px;">@Model.Title</li>
+    </ol>
+</nav>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="bg-white rounded-4 border p-4 p-lg-5 mb-4 shadow-sm">
+    <div class="row g-4 g-lg-5 align-items-start">
+        <!-- Cột trái: Bộ sưu tập ảnh (Image Gallery) -->
+        <div class="col-md-5">
+            <div class="rounded-4 overflow-hidden border bg-light position-relative shadow-sm mb-3">
+                <img id="usedBookGalleryMain"
+                     src="@galleryImages[0]"
+                     alt="@Model.Title"
+                     class="img-fluid w-100"
+                     style="max-height: 460px; object-fit: contain; background: #f8fafc;"
+                     onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                @if (Model.IsSold)
+                {
+                    <span class="position-absolute top-50 start-50 translate-middle badge bg-dark bg-opacity-75 text-white fs-5 px-4 py-2 rounded-pill">
+                        Đã bán
+                    </span>
+                }
+                else if (Model.IsReserved)
+                {
+                    <span class="position-absolute top-50 start-50 translate-middle badge bg-warning text-dark fs-5 px-4 py-2 rounded-pill shadow">
+                        Đang giữ 24h
+                    </span>
+                }
+            </div>
+
+            @if (galleryImages.Count > 1)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @for (var i = 0; i < galleryImages.Count; i++)
+                    {
+                        var imgPath = galleryImages[i];
+                        <button type="button"
+                                class="btn p-0 border rounded-3 overflow-hidden js-gallery-thumb @(i == 0 ? "border-primary border-2" : "border-secondary-subtle")"
+                                style="width: 74px; height: 74px;"
+                                onclick="switchUsedBookGallery(this, '@imgPath')">
+                            <img src="@imgPath"
+                                 alt="Ảnh @(i + 1)"
+                                 class="w-100 h-100"
+                                 style="object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                        </button>
+                    }
+                </div>
+                <div class="form-text mt-2">
+                    <i class="bi bi-images me-1"></i>Bấm vào các ảnh nhỏ để xem ảnh chụp thực tế bên trong sách (@galleryImages.Count ảnh)
+                </div>
+            }
+        </div>
+
+        <!-- Cột phải: Thông tin & Phiếu kiểm định -->
+        <div class="col-md-7">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @if (Model.Category != null)
+                {
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                        <i class="bi @Model.Category.IconClass me-1"></i>@Model.Category.Name
+                    </span>
+                }
+                @if (Model.IsSold)
+                {
+                    <span class="badge bg-secondary text-white px-3 py-2"><i class="bi bi-bag-x me-1"></i>Đã bán</span>
+                }
+                else if (Model.IsReserved)
+                {
+                    <span class="badge bg-warning text-dark px-3 py-2"><i class="bi bi-clock-history me-1"></i>Đang giữ 24h</span>
+                }
+                else
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                        <i class="bi bi-check-circle-fill me-1"></i>Còn hàng
+                    </span>
+                }
+                @if (savePercent > 0)
+                {
+                    <span class="badge bg-danger text-white px-3 py-2">Tiết kiệm @savePercent%</span>
+                }
+            </div>
+
+            <h1 class="h3 fw-bold mb-3">@Model.Title</h1>
+
+            <div class="p-3 rounded-4 bg-light border mb-4">
+                <div class="d-flex align-items-baseline gap-3 flex-wrap">
+                    <span class="display-6 fw-bold @(Model.IsSold ? "text-secondary" : "text-success")">@Model.SalePrice.ToString("N0")đ</span>
+                    @if (Model.OriginalPrice > Model.SalePrice)
+                    {
+                        <span class="fs-5 text-muted text-decoration-line-through">@Model.OriginalPrice.ToString("N0")đ</span>
+                        <span class="badge bg-success-subtle text-success">Rẻ hơn @((Model.OriginalPrice - Model.SalePrice).ToString("N0"))đ so với giá bìa</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Bảng Phiếu kiểm định tình trạng sách thật -->
+            <div class="card border-primary-subtle rounded-4 mb-4">
+                <div class="card-header bg-primary-subtle text-primary fw-bold py-2 px-3">
+                    <i class="bi bi-clipboard2-check-fill me-2"></i>Phiếu kiểm định tình trạng sách thật
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 small">
+                        <tbody>
+                            <tr>
+                                <th class="ps-3 py-2 text-muted" style="width: 34%;">Tình trạng chung</th>
+                                <td class="py-2 fw-semibold">@Model.Condition</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-3 py-2 text-muted">Bìa &amp; gáy sách</th>
+                                <td class="py-2">@(string.IsNullOrWhiteSpace(Model.CoverCondition) ? "Đang cập nhật" : Model.CoverCondition)</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-3 py-2 text-muted">Mức độ viết / note</th>
+                                <td class="py-2">@(string.IsNullOrWhiteSpace(Model.WritingLevel) ? "Đang cập nhật" : Model.WritingLevel)</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-3 py-2 text-muted">Quà tặng / Note kèm</th>
+                                <td class="py-2 text-success fw-semibold">@(string.IsNullOrWhiteSpace(Model.BonusNote) ? "Không có" : Model.BonusNote)</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-3 py-2 text-muted">Năm xuất bản</th>
+                                <td class="py-2">@(Model.PublishYear?.ToString() ?? "Phiên bản GDPT 2018")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-bold mb-1">Mô tả thêm từ người pass:</h6>
+                <p class="text-secondary small lh-lg mb-0">@Model.Description</p>
+            </div>
+
+            <!-- Hành động -->
+            @if (!Model.IsSold && !Model.IsReserved)
+            {
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="@Model.ContactLink" target="_blank" rel="noopener" class="btn btn-accent btn-lg rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-chat-dots-fill me-2"></i>Nhắn Zalo / FB chốt đơn ngay
+                    </a>
+                    <button type="button" class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#reserveBookModal">
+                        <i class="bi bi-bookmark-check-fill me-2"></i>Đặt giữ sách 24h
+                    </button>
+                </div>
+            }
+            else if (Model.IsReserved && !Model.IsSold)
+            {
+                <div class="alert alert-warning rounded-4 border-warning-subtle mb-0">
+                    <i class="bi bi-clock-history me-2"></i>
+                    <strong>Cuốn sách này đang được giữ tạm thời 24h</strong>
+                    @if (Model.ReservedAt.HasValue)
+                    {
+                        <span>(từ @Model.ReservedAt.Value.ToString("dd/MM/yyyy HH:mm")).</span>
+                    }
+                    Bạn có thể cân nhắc mua bản mới nguyên seal bên dưới nếu cần ôn ngay!
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-secondary rounded-4 mb-0">
+                    <i class="bi bi-bag-check-fill me-2"></i>
+                    <strong>Sách cũ này đã được bán.</strong> Bạn có thể tham khảo mua bản mới nguyên seal bên dưới hoặc xem các cuốn sách cũ khác.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Khung gợi ý Sách mới tương ứng (RelatedBook) -->
+@if (Model.RelatedBook != null)
+{
+    <div class="bg-white rounded-4 border @(Model.IsSold || Model.IsReserved ? "border-warning border-2" : "border-primary-subtle") p-4 shadow-sm">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="@(string.IsNullOrWhiteSpace(Model.RelatedBook.ImageUrl) ? "/images/placeholder-book.svg" : Model.RelatedBook.ImageUrl)"
+                     alt="@Model.RelatedBook.Title"
+                     class="rounded-3 border"
+                     style="width: 68px; height: 90px; object-fit: cover;"
+                     onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                <div>
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle mb-1">
+                        <i class="bi bi-bag-heart-fill text-danger me-1"></i>
+                        @(Model.IsSold ? "Sách cũ đã bán — Gợi ý mua bản mới nguyên seal" : "Hoặc chọn mua bản mới 100% nguyên seal")
+                    </span>
+                    <h5 class="h6 fw-bold mb-1">@Model.RelatedBook.Title</h5>
+                    <div class="small text-muted">
+                        @Model.RelatedBook.Author &bull; Giá ưu đãi bản mới: <strong class="text-danger">@Model.RelatedBook.SalePrice.ToString("N0")đ</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.RelatedBook.Id" class="btn btn-outline-primary rounded-pill px-3">
+                    Xem chi tiết bản mới
+                </a>
+                <a href="@Model.RelatedBook.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent rounded-pill px-4">
+                    <i class="bi bi-bag-check-fill me-1"></i>Mua bản mới nguyên seal trên Shopee
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal Đặt giữ sách 24h -->
+<div class="modal fade" id="reserveBookModal" tabindex="-1" aria-labelledby="reserveBookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" id="reserveBookModalLabel">
+                    <i class="bi bi-bookmark-check-fill text-primary me-2"></i>Đặt giữ sách cũ 24h
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <form asp-action="Reserve" asp-route-id="@Model.Id" method="post">
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-3">
+                        Bạn đang đặt giữ cuốn <strong>@Model.Title</strong> (giá pass <strong class="text-success">@Model.SalePrice.ToString("N0")đ</strong>). Hệ thống sẽ khóa trạng thái sách trong 24h để tránh người khác mua mất.
+                    </p>
+                    @if (currentStudent != null)
+                    {
+                        <div class="alert alert-info py-2 px-3 small rounded-3 mb-3">
+                            <i class="bi bi-person-check-fill me-1"></i>Đã tự động điền thông tin từ tài khoản <strong>@currentStudent.FullName</strong>.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border py-2 px-3 small rounded-3 mb-3 d-flex justify-content-between align-items-center gap-2">
+                            <span>Đăng nhập để tự điền &amp; theo dõi sách đã giữ!</span>
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/UsedBooks/Details/{Model.Id}")" class="btn btn-outline-primary btn-sm rounded-pill text-nowrap">Đăng nhập</a>
+                        </div>
+                    }
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Họ và tên của bạn <span class="text-danger">*</span></label>
+                        <input type="text" name="customerName" value="@(currentStudent?.FullName ?? "")" class="form-control" required maxlength="70" placeholder="VD: Nguyễn Minh Anh (2k9)" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Số điện thoại / Zalo liên hệ <span class="text-danger">*</span></label>
+                        <input type="text" name="customerContact" value="@(currentStudent?.PhoneNumber ?? currentStudent?.Email ?? "")" class="form-control" required maxlength="60" placeholder="VD: 0912345678" />
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Xác nhận giữ sách 24h
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function switchUsedBookGallery(btn, src) {
+            const mainImg = document.getElementById('usedBookGalleryMain');
+            if (mainImg) mainImg.src = src;
+            document.querySelectorAll('.js-gallery-thumb').forEach(el => {
+                el.classList.remove('border-primary', 'border-2');
+                el.classList.add('border-secondary-subtle');
+            });
+            btn.classList.remove('border-secondary-subtle');
+            btn.classList.add('border-primary', 'border-2');
+        }
+    </script>
+}

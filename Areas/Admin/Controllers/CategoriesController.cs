@@ -48,6 +48,12 @@ public class CategoriesController : Controller
             ModelState.Remove(nameof(model.Slug));
         }
 
+        if (string.IsNullOrWhiteSpace(model.IconClass))
+        {
+            model.IconClass = "bi-book";
+            ModelState.Remove(nameof(model.IconClass));
+        }
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -85,6 +91,12 @@ public class CategoriesController : Controller
         {
             model.Slug = GenerateSlug(model.Name);
             ModelState.Remove(nameof(model.Slug));
+        }
+
+        if (string.IsNullOrWhiteSpace(model.IconClass))
+        {
+            model.IconClass = "bi-book";
+            ModelState.Remove(nameof(model.IconClass));
         }
 
         if (!ModelState.IsValid)

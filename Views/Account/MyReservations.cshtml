@@ -1,0 +1,55 @@
+@model IEnumerable<Bookstore2k9.Models.UsedBook>
+@{
+    ViewData["Title"] = "Sách cũ đang đặt giữ";
+    var student = ViewBag.Student as Bookstore2k9.Models.StudentUser;
+}
+
+<div class="bg-white rounded-4 border p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-clock-history text-warning me-2"></i>Sách Cũ Đang Đặt Giữ 24h
+        </h1>
+        <p class="text-muted small mb-0">Danh sách sách cũ đã được đặt giữ khớp với tài khoản <strong>@student?.FullName</strong></p>
+    </div>
+    <a asp-controller="UsedBooks" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-semibold">
+        Xem kho sách cũ
+    </a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        @foreach (var ub in Model)
+        {
+            <div class="col">
+                <div class="bg-white rounded-4 border p-3 shadow-sm d-flex gap-3 align-items-center">
+                    <img src="@ub.ImageUrl" alt="@ub.Title" class="rounded-3 border" style="width: 84px; height: 110px; object-fit: cover;" />
+                    <div class="flex-grow-1">
+                        <div class="d-flex gap-2 mb-1">
+                            <span class="badge bg-primary-subtle text-primary">@ub.Category?.Name</span>
+                            <span class="badge bg-warning text-dark">Đang giữ 24h</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">@ub.Title</h6>
+                        <div class="small text-muted mb-1">Thông tin giữ: <strong>@ub.ReservedBy</strong></div>
+                        <div class="d-flex align-items-center justify-content-between mt-2">
+                            <span class="fw-bold text-success">@ub.SalePrice.ToString("N0")đ</span>
+                            <div class="d-flex gap-2">
+                                <a asp-controller="UsedBooks" asp-action="Details" asp-route-id="@ub.Id" class="btn btn-outline-primary btn-sm rounded-pill">Chi tiết</a>
+                                <a href="@ub.ContactLink" target="_blank" rel="noopener" class="btn btn-accent btn-sm rounded-pill">Nhắn Zalo chốt</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
+        <i class="bi bi-recycle fs-1 text-muted d-block mb-3"></i>
+        <h5 class="fw-bold">Bạn chưa đặt giữ cuốn sách cũ nào</h5>
+        <p class="text-muted small mb-3">Ghé kho sách cũ để săn các đầu sách luyện thi còn mới với giá tiết kiệm đến 60% nhé.</p>
+        <a asp-controller="UsedBooks" asp-action="Index" class="btn btn-primary rounded-pill px-4">Xem sách cũ Pass rẻ</a>
+    </div>
+}

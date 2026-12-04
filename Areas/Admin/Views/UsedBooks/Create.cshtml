@@ -24,10 +24,24 @@
                 const reader = new FileReader();
                 reader.onload = function (e) {
                     document.getElementById('usedBookImagePreview').src = e.target.result;
-                    document.getElementById('ImageUrl').value = '';
                 };
                 reader.readAsDataURL(input.files[0]);
             }
+        }
+        function previewExtraImages(input) {
+            const list = document.getElementById('extraImagesPreviewList');
+            if (!list || !input.files) return;
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'rounded border';
+                    img.style.cssText = 'width:56px;height:56px;object-fit:cover;';
+                    list.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
         }
     </script>
 }

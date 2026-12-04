@@ -1,61 +1,120 @@
 @model Bookstore2k9.Models.ViewModels.BookListViewModel
 @{
-    ViewData["Title"] = "Tủ sách luyện thi 2k9";
+    ViewData["Title"] = "Tủ Sách Luyện Thi THPT";
     ViewData["ShowCompare"] = true;
     var qf = Model.QuickFilter ?? "";
     var khoi = Model.Khoi ?? "";
 
     var comboList = new[]
     {
-        (Key: "", Label: "Tất cả", Icon: "bi-grid"),
-        (Key: "A00", Label: "Khối A00 (Toán-Lý-Hóa)", Icon: "bi-calculator"),
-        (Key: "A01", Label: "Khối A01 (Toán-Lý-Anh)", Icon: "bi-lightning-charge"),
-        (Key: "B00", Label: "Khối B00 (Toán-Hóa-Sinh)", Icon: "bi-heart-pulse"),
-        (Key: "D01", Label: "Khối D01 (Toán-Văn-Anh)", Icon: "bi-translate"),
-        (Key: "C00", Label: "Khối C00 (Văn-Sử-Địa)", Icon: "bi-hourglass-split")
+        (Key: "A00", Label: "Khối A00", Icon: "bi-calculator"),
+        (Key: "A01", Label: "Khối A01", Icon: "bi-lightning-charge"),
+        (Key: "B00", Label: "Khối B00", Icon: "bi-heart-pulse"),
+        (Key: "D01", Label: "Khối D01", Icon: "bi-translate"),
+        (Key: "C00", Label: "Khối C00", Icon: "bi-hourglass-split")
     };
+
+    var isAllActive = string.IsNullOrEmpty(khoi) && string.IsNullOrEmpty(qf);
+    var hasCustomBudget = Model.MaxBudget.HasValue
+        && Model.MaxBudget != 150000m
+        && Model.MaxBudget != 300000m
+        && Model.MaxBudget != 500000m;
 }
 
-<div class="bg-white rounded-4 border p-4 mb-4 shadow-sm">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="bg-white rounded-4 border p-3 mb-3 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <div>
-            <h1 class="h3 fw-bold mb-1"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Tủ Sách Luyện Thi THPT 2k9</h1>
-            <p class="text-muted small mb-0">Chọn lọc nhanh theo tổ hợp khối thi, ngân sách tối đa và so sánh trực tiếp 2 đầu sách</p>
+            <h1 class="h4 fw-bold mb-0">
+                <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Tủ Sách Luyện Thi THPT
+            </h1>
+            <p class="text-muted small mb-0">Lọc nhanh theo tổ hợp khối, môn học, ngân sách và so sánh đầu sách nổi bật.</p>
         </div>
-        <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">@Model.Books.Count cuốn sách</span>
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 fw-semibold">@Model.Books.Count cuốn sách</span>
     </div>
 
-    <!-- 1. Thanh chọn nhanh Tổ hợp khối thi (Combo Filter) -->
-    <div class="p-3 rounded-3 bg-light border mb-3">
-        <div class="small fw-bold text-primary mb-2">
-            <i class="bi bi-mortarboard-fill me-1"></i>Chọn nhanh theo Tổ hợp khối thi (Combo Filter):
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            @foreach (var c in comboList)
-            {
-                var isSelected = string.Equals(khoi, c.Key, StringComparison.OrdinalIgnoreCase);
-                <a asp-action="Index"
-                   asp-route-khoi="@(string.IsNullOrEmpty(c.Key) ? null : c.Key)"
-                   asp-route-maxBudget="@Model.MaxBudget"
-                   asp-route-quickFilter="@Model.QuickFilter"
-                   asp-route-sort="@Model.Sort"
-                   asp-route-keyword="@Model.Keyword"
-                   class="btn quick-filter-pill @(isSelected ? "btn-primary text-white shadow-sm" : "btn-white bg-white border text-dark")">
-                    <i class="bi @c.Icon"></i>@c.Label
-                </a>
-            }
-        </div>
+    <!-- Hàng 1: Pill lọc nhanh cuộn ngang (Tất cả + Khối thi + Nhóm nhu cầu) -->
+    <div class="books-filter-strip pt-1">
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-maxBudget="@Model.MaxBudget"
+           asp-route-sort="@Model.Sort"
+           asp-route-keyword="@Model.Keyword"
+           class="btn books-filter-pill @(isAllActive ? "btn-primary text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-grid me-1"></i>Tất cả
+        </a>
+
+        @foreach (var c in comboList)
+        {
+            var isSelected = string.Equals(khoi, c.Key, StringComparison.OrdinalIgnoreCase);
+            <a asp-action="Index"
+               asp-route-khoi="@(isSelected ? null : c.Key)"
+               asp-route-maxBudget="@Model.MaxBudget"
+               asp-route-quickFilter="@Model.QuickFilter"
+               asp-route-sort="@Model.Sort"
+               asp-route-keyword="@Model.Keyword"
+               class="btn books-filter-pill @(isSelected ? "btn-primary text-white shadow-sm" : "btn-light border text-dark")">
+                <i class="bi @c.Icon me-1"></i>@c.Label
+            </a>
+        }
+
+        <span class="vr mx-1 align-self-stretch"></span>
+
+        <a asp-action="Index"
+           asp-route-khoi="@Model.Khoi"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-maxBudget="@Model.MaxBudget"
+           asp-route-sort="@Model.Sort"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="@(qf == "featured" ? null : "featured")"
+           class="btn books-filter-pill @(qf == "featured" ? "btn-accent shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-fire me-1"></i>Sách nổi bật
+        </a>
+        <a asp-action="Index"
+           asp-route-khoi="@Model.Khoi"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-maxBudget="@Model.MaxBudget"
+           asp-route-sort="@Model.Sort"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="@(qf == "foundation" ? null : "foundation")"
+           class="btn books-filter-pill @(qf == "foundation" ? "btn-primary text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-layers me-1"></i>Lấy gốc
+        </a>
+        <a asp-action="Index"
+           asp-route-khoi="@Model.Khoi"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-maxBudget="@Model.MaxBudget"
+           asp-route-sort="@Model.Sort"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="@(qf == "advanced" ? null : "advanced")"
+           class="btn books-filter-pill @(qf == "advanced" ? "btn-primary text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-trophy me-1"></i>Vận dụng cao 9+
+        </a>
     </div>
 
-    <!-- Form lọc chi tiết + Ngân sách tối đa -->
-    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+    <!-- Hàng 2: Thanh công cụ tìm kiếm & dropdown trên 1 hàng ngang -->
+    <form method="get" asp-action="Index" class="row g-2 align-items-center mt-2 pt-2 border-top">
         <input type="hidden" name="khoi" id="filterKhoiInput" value="@Model.Khoi" />
         <input type="hidden" name="quickFilter" value="@Model.QuickFilter" />
 
-        <div class="col-md-3 col-lg-2">
-            <label class="form-label small fw-semibold">Môn học</label>
-            <select name="categoryId" class="form-select" onchange="if (this.value) { document.getElementById('filterKhoiInput').value = ''; }">
-                <option value="">-- Tất cả môn --</option>
+        <div class="col-12 col-md-4 col-lg-4">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text"
+                       name="keyword"
+                       value="@Model.Keyword"
+                       class="form-control border-start-0"
+                       placeholder="Tìm tên sách, tác giả..." />
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+            <select name="categoryId"
+                    class="form-select form-select-sm"
+                    aria-label="Môn học"
+                    onchange="if (this.value) { document.getElementById('filterKhoiInput').value = ''; }">
+                <option value="">Môn học: Tất cả</option>
                 @foreach (var cat in Model.Categories)
                 {
                     <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
@@ -63,43 +122,21 @@
             </select>
         </div>
 
-        <div class="col-md-3 col-lg-2">
-            <label class="form-label small fw-semibold">Mục tiêu điểm</label>
-            <select name="targetLevel" class="form-select">
-                <option value="">-- Tất cả mức --</option>
-                @foreach (var level in Model.TargetLevels)
+        <div class="col-6 col-md-3 col-lg-2">
+            <select name="maxBudget" class="form-select form-select-sm" aria-label="Mức ngân sách">
+                <option value="">Ngân sách: Tất cả</option>
+                <option value="150000" selected="@(Model.MaxBudget == 150000m)">Dưới 150k</option>
+                <option value="300000" selected="@(Model.MaxBudget == 300000m)">Dưới 300k</option>
+                <option value="500000" selected="@(Model.MaxBudget == 500000m)">Dưới 500k</option>
+                @if (hasCustomBudget && Model.MaxBudget.HasValue)
                 {
-                    <option value="@level" selected="@(Model.TargetLevel == level)">@level</option>
+                    <option value="@((long)Model.MaxBudget.Value)" selected>Dưới @Model.MaxBudget.Value.ToString("N0")đ</option>
                 }
             </select>
         </div>
 
-        <div class="col-md-4 col-lg-3">
-            <label class="form-label small fw-semibold">
-                <i class="bi bi-piggy-bank-fill text-success me-1"></i>Ngân sách tối đa (VNĐ)
-            </label>
-            <div class="input-group">
-                <input type="number"
-                       name="maxBudget"
-                       id="maxBudgetInput"
-                       value="@(Model.MaxBudget.HasValue ? ((long)Model.MaxBudget.Value).ToString() : "")"
-                       min="0"
-                       step="10000"
-                       list="budgetPresets"
-                       class="form-control"
-                       placeholder="VD: 150000, 300000..." />
-                <span class="input-group-text">đ</span>
-            </div>
-            <datalist id="budgetPresets">
-                <option value="150000">150.000đ</option>
-                <option value="300000">300.000đ</option>
-                <option value="500000">500.000đ</option>
-            </datalist>
-        </div>
-
-        <div class="col-md-2 col-lg-2">
-            <label class="form-label small fw-semibold">Sắp xếp</label>
-            <select name="sort" class="form-select">
+        <div class="col-6 col-md-2 col-lg-2">
+            <select name="sort" class="form-select form-select-sm" aria-label="Sắp xếp">
                 <option value="newest" selected="@(Model.Sort == "newest" || string.IsNullOrEmpty(Model.Sort))">Mới nhất</option>
                 <option value="featured" selected="@(Model.Sort == "featured")">Nổi bật</option>
                 <option value="price_asc" selected="@(Model.Sort == "price_asc")">Giá tăng dần</option>
@@ -107,105 +144,15 @@
             </select>
         </div>
 
-        <div class="col-md-12 col-lg-3">
-            <label class="form-label small fw-semibold">Từ khóa</label>
-            <div class="input-group">
-                <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tên sách, tác giả..." />
-                <button type="submit" class="btn btn-primary fw-semibold">
-                    <i class="bi bi-funnel-fill me-1"></i>Lọc
-                </button>
-                <a asp-action="Index" class="btn btn-outline-secondary" title="Đặt lại toàn bộ bộ lọc">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                </a>
-            </div>
+        <div class="col-6 col-md-12 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold flex-grow-1 text-nowrap">
+                <i class="bi bi-funnel-fill me-1"></i>Lọc
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm text-nowrap" title="Đặt lại bộ lọc">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Đặt lại
+            </a>
         </div>
     </form>
-
-    <!-- Quick Budget + Quick Filter Pills -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="small fw-semibold text-muted me-1"><i class="bi bi-lightning-fill text-warning me-1"></i>Lọc nhanh:</span>
-            <a asp-action="Index"
-               asp-route-khoi="@Model.Khoi"
-               asp-route-categoryId="@Model.CategoryId"
-               asp-route-maxBudget="@Model.MaxBudget"
-               asp-route-sort="@Model.Sort"
-               asp-route-keyword="@Model.Keyword"
-               class="btn quick-filter-pill @(string.IsNullOrEmpty(qf) ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
-                <i class="bi bi-grid"></i>Tất cả
-            </a>
-            <a asp-action="Index"
-               asp-route-khoi="@Model.Khoi"
-               asp-route-categoryId="@Model.CategoryId"
-               asp-route-maxBudget="@Model.MaxBudget"
-               asp-route-sort="@Model.Sort"
-               asp-route-keyword="@Model.Keyword"
-               asp-route-quickFilter="featured"
-               class="btn quick-filter-pill @(qf == "featured" ? "btn-accent" : "btn-outline-secondary bg-light text-dark")">
-                <i class="bi bi-fire"></i>Sách nổi bật
-            </a>
-            <a asp-action="Index"
-               asp-route-khoi="@Model.Khoi"
-               asp-route-categoryId="@Model.CategoryId"
-               asp-route-maxBudget="@Model.MaxBudget"
-               asp-route-sort="@Model.Sort"
-               asp-route-keyword="@Model.Keyword"
-               asp-route-quickFilter="foundation"
-               class="btn quick-filter-pill @(qf == "foundation" ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
-                <i class="bi bi-layers"></i>Lấy gốc
-            </a>
-            <a asp-action="Index"
-               asp-route-khoi="@Model.Khoi"
-               asp-route-categoryId="@Model.CategoryId"
-               asp-route-maxBudget="@Model.MaxBudget"
-               asp-route-sort="@Model.Sort"
-               asp-route-keyword="@Model.Keyword"
-               asp-route-quickFilter="advanced"
-               class="btn quick-filter-pill @(qf == "advanced" ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
-                <i class="bi bi-trophy"></i>Vận dụng cao 9+
-            </a>
-            <a asp-action="Index"
-               asp-route-khoi="@Model.Khoi"
-               asp-route-categoryId="@Model.CategoryId"
-               asp-route-maxBudget="@Model.MaxBudget"
-               asp-route-sort="@Model.Sort"
-               asp-route-keyword="@Model.Keyword"
-               asp-route-quickFilter="under150k"
-               class="btn quick-filter-pill @(qf == "under150k" ? "btn-success text-white" : "btn-outline-secondary bg-light text-dark")">
-                <i class="bi bi-tag"></i>Giá dưới 150k
-            </a>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center gap-1">
-            <span class="small fw-semibold text-muted me-1">Mức ngân sách:</span>
-            @foreach (var preset in new[] { 150000m, 300000m, 500000m })
-            {
-                var activeBudget = Model.MaxBudget == preset;
-                <a asp-action="Index"
-                   asp-route-khoi="@Model.Khoi"
-                   asp-route-categoryId="@Model.CategoryId"
-                   asp-route-quickFilter="@Model.QuickFilter"
-                   asp-route-sort="@Model.Sort"
-                   asp-route-keyword="@Model.Keyword"
-                   asp-route-maxBudget="@preset"
-                   class="btn btn-sm rounded-pill @(activeBudget ? "btn-success text-white" : "btn-outline-success")">
-                    &le; @((preset / 1000).ToString("0"))k
-                </a>
-            }
-            @if (Model.MaxBudget.HasValue)
-            {
-                <a asp-action="Index"
-                   asp-route-khoi="@Model.Khoi"
-                   asp-route-categoryId="@Model.CategoryId"
-                   asp-route-quickFilter="@Model.QuickFilter"
-                   asp-route-sort="@Model.Sort"
-                   asp-route-keyword="@Model.Keyword"
-                   class="btn btn-sm rounded-pill btn-outline-secondary">
-                    Bỏ giới hạn
-                </a>
-            }
-        </div>
-    </div>
 </div>
 
 <!-- Banner tóm tắt Khối thi -->

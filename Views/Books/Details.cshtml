@@ -40,13 +40,11 @@
     <div class="row g-3 g-lg-4 align-items-start">
         <!-- Cột trái: Ảnh bìa + Thumbnail Gallery đọc thử -->
         <div class="col-md-5 col-lg-4">
-            <div class="rounded-4 overflow-hidden border bg-light position-relative shadow-sm mb-2">
+            <div class="book-detail-frame position-relative mb-2">
                 <img id="bookGalleryMainImg"
                      src="@gallerySlides[0].ImageUrl"
                      alt="@book.Title"
                      class="img-fluid w-100 book-detail-main-img"
-                     onclick="openBookModalAtCurrent()"
-                     title="Bấm để phóng to đọc thử"
                      onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
                 @if (book.IsFeatured)
                 {
@@ -56,18 +54,11 @@
                 {
                     <span class="book-cover-badge book-badge-br book-badge-discount">Giảm @discountPercent%</span>
                 }
-                <button type="button"
-                        class="btn btn-dark bg-opacity-75 btn-sm rounded-pill position-absolute top-0 end-0 m-2 px-2 py-1"
-                        style="font-size: 0.72rem;"
-                        onclick="openBookModalAtCurrent()"
-                        title="Phóng to đọc thử">
-                    <i class="bi bi-arrows-fullscreen me-1"></i>Phóng to
-                </button>
             </div>
 
             @if (gallerySlides.Count > 1)
             {
-                <div class="d-flex flex-wrap gap-2 mt-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                     @for (var i = 0; i < gallerySlides.Count; i++)
                     {
                         var slide = gallerySlides[i];
@@ -83,14 +74,8 @@
                         </button>
                     }
                 </div>
-                <div class="form-text mt-1" style="font-size: 0.78rem;">
-                    <i class="bi bi-images me-1 text-primary"></i>Bấm vào các ảnh nhỏ để xem trang đọc thử bên trong sách (@gallerySlides.Count ảnh)
-                </div>
-            }
-            else
-            {
-                <div class="form-text text-center mt-1" style="font-size: 0.78rem;">
-                    <i class="bi bi-zoom-in me-1 text-primary"></i>Bấm vào ảnh bìa để xem kích thước lớn
+                <div class="form-text mt-2" style="font-size: 0.78rem;">
+                    <i class="bi bi-images me-1 text-primary"></i>Bấm vào ảnh nhỏ để xem trang đọc thử (@gallerySlides.Count ảnh)
                 </div>
             }
         </div>
@@ -232,21 +217,19 @@
                 </div>
             </div>
 
-            <div class="d-flex flex-wrap gap-2">
-                <a href="@book.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent rounded-pill px-4 py-2 fw-semibold shadow-sm js-affiliate-buy-btn" data-book-title="@book.Title">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="@book.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent rounded-pill px-3 py-2 fw-semibold shadow-sm text-nowrap js-affiliate-buy-btn" style="font-size: 0.9rem;" data-book-title="@book.Title">
                     <i class="bi bi-bag-check-fill me-2"></i>Đặt mua ngay (Shopee / TikTok Shop)
                 </a>
-                <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold" onclick="openBookModalAtCurrent()">
-                    <i class="bi bi-zoom-in me-1"></i>Phóng to đọc thử @(book.PreviewPages.Any() ? $"({gallerySlides.Count} ảnh)" : "")
-                </button>
                 @if (!string.IsNullOrWhiteSpace(book.PreviewUrl))
                 {
-                    <a href="@book.PreviewUrl" target="_blank" rel="noopener" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold">
+                    <a href="@book.PreviewUrl" target="_blank" rel="noopener" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold text-nowrap" style="font-size: 0.9rem;">
                         <i class="bi bi-file-earmark-pdf-fill me-1"></i>Mục lục PDF
                     </a>
                 }
                 <button type="button"
-                        class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold js-save-book-btn"
+                        class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold text-nowrap js-save-book-btn"
+                        style="font-size: 0.9rem;"
                         data-book-id="@book.Id"
                         data-book-title="@book.Title"
                         data-book-author="@book.Author"
@@ -364,83 +347,31 @@
     </section>
 }
 
-<!-- Modal phóng to xem ảnh & đọc thử trang trước / sau -->
-<div class="modal fade" id="bookReaderModal" tabindex="-1" aria-labelledby="bookReaderModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content rounded-4 border-0 shadow-lg bg-dark text-white">
-            <div class="modal-header border-secondary border-opacity-50 py-3">
-                <div class="min-w-0">
-                    <h5 class="modal-title fw-bold mb-0 text-truncate" id="bookReaderModalLabel">
-                        <i class="bi bi-book-half text-warning me-2"></i>Đọc thử: @book.Title
-                    </h5>
-                    <div class="small text-info mt-1" id="bookReaderCaption">@gallerySlides[0].Caption</div>
-                </div>
-                <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <span class="badge bg-primary fs-6" id="bookReaderPageCounter">Ảnh 1 / @gallerySlides.Count</span>
-                    <button type="button" class="btn btn-outline-light btn-sm" id="bookReaderZoomBtn" onclick="toggleReaderZoom()">
-                        <i class="bi bi-zoom-in me-1"></i>Phóng to
-                    </button>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
-                </div>
-            </div>
-
-            <div class="modal-body text-center p-3 p-lg-4" style="background: #0f172a; max-height: 72vh; overflow: auto;">
-                <img id="bookReaderImage"
-                     src="@gallerySlides[0].ImageUrl"
-                     alt="@gallerySlides[0].Caption"
-                     class="img-fluid rounded-3 shadow"
-                     style="max-height: 64vh; transition: transform 0.25s ease, max-height 0.25s ease;" />
-
-                @if (gallerySlides.Count > 1)
-                {
-                    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-                        @for (var i = 0; i < gallerySlides.Count; i++)
-                        {
-                            var p = gallerySlides[i];
-                            <button type="button"
-                                    class="btn p-1 border rounded-3 js-reader-thumb @(i == 0 ? "border-warning border-2 bg-warning bg-opacity-25" : "border-secondary")"
-                                    style="width: 64px;"
-                                    onclick="goToReaderPage(@i)"
-                                    title="@p.Caption">
-                                <img src="@p.ImageUrl" alt="Ảnh @(i + 1)" class="img-fluid rounded-2" style="height: 76px; object-fit: cover;" />
-                                <div class="small text-white mt-1" style="font-size: 0.68rem;">@(i == 0 ? "Bìa" : $"Tr. {i}")</div>
-                            </button>
-                        }
-                    </div>
-                }
-            </div>
-
-            <div class="modal-footer border-secondary border-opacity-50 d-flex flex-wrap justify-content-between gap-2">
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-outline-light rounded-pill px-3" id="readerPrevBtn" onclick="stepReaderPage(-1)">
-                        <i class="bi bi-chevron-left me-1"></i>Trang trước
-                    </button>
-                    <button type="button" class="btn btn-outline-light rounded-pill px-3" id="readerNextBtn" onclick="stepReaderPage(1)">
-                        Trang sau<i class="bi bi-chevron-right ms-1"></i>
-                    </button>
-                </div>
-                <a href="@book.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent rounded-pill px-4 fw-semibold">
-                    <i class="bi bi-bag-check-fill me-2"></i>Thích cuốn này? Đặt mua trên Shopee ngay
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
 @section Scripts {
     <script>
-        const readerPages = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(gallerySlides.Select(p => new { imageUrl = p.ImageUrl, caption = p.Caption })));
+        const gallerySlides = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(gallerySlides.Select(p => new { imageUrl = p.ImageUrl, caption = p.Caption })));
         let currentGalleryIndex = 0;
-        let readerIndex = 0;
-        let readerZoomed = false;
 
         function switchBookGallery(btn, index) {
-            if (!readerPages[index]) return;
+            if (!gallerySlides[index] || index === currentGalleryIndex) return;
             currentGalleryIndex = index;
             const mainImg = document.getElementById('bookGalleryMainImg');
+            const nextSlide = gallerySlides[index];
             if (mainImg) {
-                mainImg.src = readerPages[index].imageUrl;
-                mainImg.alt = readerPages[index].caption || '';
+                mainImg.style.opacity = '0.25';
+                window.setTimeout(function () {
+                    mainImg.src = nextSlide.imageUrl;
+                    mainImg.alt = nextSlide.caption || '';
+                    if (mainImg.complete) {
+                        mainImg.style.opacity = '1';
+                    } else {
+                        mainImg.onload = function () { mainImg.style.opacity = '1'; };
+                        mainImg.onerror = function () {
+                            mainImg.style.opacity = '1';
+                            mainImg.src = '/images/placeholder-book.svg';
+                        };
+                    }
+                }, 120);
             }
             document.querySelectorAll('.js-book-thumb').forEach(el => {
                 el.classList.remove('border-primary', 'border-2');
@@ -452,84 +383,11 @@
             }
         }
 
-        function openBookModalAtCurrent() {
-            const modalEl = document.getElementById('bookReaderModal');
-            if (!modalEl || typeof bootstrap === 'undefined') return;
-            readerIndex = currentGalleryIndex;
-            renderReaderPage();
-            bootstrap.Modal.getOrCreateInstance(modalEl).show();
-        }
-
-        function renderReaderPage() {
-            if (!readerPages.length) return;
-            const page = readerPages[readerIndex];
-            const img = document.getElementById('bookReaderImage');
-            const cap = document.getElementById('bookReaderCaption');
-            const counter = document.getElementById('bookReaderPageCounter');
-            const prevBtn = document.getElementById('readerPrevBtn');
-            const nextBtn = document.getElementById('readerNextBtn');
-
-            if (img) {
-                img.src = page.imageUrl;
-                img.alt = page.caption || '';
-            }
-            if (cap) cap.textContent = page.caption || '';
-            if (counter) counter.textContent = 'Ảnh ' + (readerIndex + 1) + ' / ' + readerPages.length;
-            if (prevBtn) prevBtn.disabled = readerIndex <= 0;
-            if (nextBtn) nextBtn.disabled = readerIndex >= readerPages.length - 1;
-
-            document.querySelectorAll('.js-reader-thumb').forEach((el, idx) => {
-                if (idx === readerIndex) {
-                    el.classList.remove('border-secondary');
-                    el.classList.add('border-warning', 'border-2', 'bg-warning', 'bg-opacity-25');
-                } else {
-                    el.classList.remove('border-warning', 'border-2', 'bg-warning', 'bg-opacity-25');
-                    el.classList.add('border-secondary');
-                }
-            });
-        }
-
-        function goToReaderPage(index) {
-            if (index >= 0 && index < readerPages.length) {
-                readerIndex = index;
-                renderReaderPage();
-            }
-        }
-
-        function stepReaderPage(delta) {
-            goToReaderPage(readerIndex + delta);
-        }
-
-        function toggleReaderZoom() {
-            const img = document.getElementById('bookReaderImage');
-            const btn = document.getElementById('bookReaderZoomBtn');
-            if (!img) return;
-            readerZoomed = !readerZoomed;
-            if (readerZoomed) {
-                img.style.maxHeight = 'none';
-                img.style.width = '100%';
-                if (btn) btn.innerHTML = '<i class="bi bi-zoom-out me-1"></i>Thu gọn';
-            } else {
-                img.style.maxHeight = '64vh';
-                img.style.width = '';
-                if (btn) btn.innerHTML = '<i class="bi bi-zoom-in me-1"></i>Phóng to';
-            }
-        }
-
         function formatVnd(amount) {
             return Math.max(0, Math.round(amount)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            renderReaderPage();
-            const modalEl = document.getElementById('bookReaderModal');
-            if (modalEl) {
-                modalEl.addEventListener('keydown', function (e) {
-                    if (e.key === 'ArrowLeft') stepReaderPage(-1);
-                    if (e.key === 'ArrowRight') stepReaderPage(1);
-                });
-            }
-
             const qtyInput = document.getElementById('bookQtyInput');
             const minusBtn = document.getElementById('bookQtyMinus');
             const plusBtn = document.getElementById('bookQtyPlus');

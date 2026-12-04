@@ -1,108 +1,113 @@
 @model Bookstore2k9.Models.ViewModels.UsedBookListViewModel
 @{
-    ViewData["Title"] = "Sách cũ Pass rẻ cho 2k9";
+    ViewData["Title"] = "Tủ Sách Cũ Pass Rẻ";
     var qf = Model.QuickFilter ?? "";
+    var availableCount = Model.UsedBooks.Count(u => !u.IsSold && !u.IsReserved);
 }
 
-<div class="bg-white rounded-4 border p-4 p-lg-5 mb-4 shadow-sm">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-8">
-            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 mb-2 fw-semibold">
-                <i class="bi bi-recycle me-1"></i>GÓC PASS SÁCH CŨ TIẾT KIỆM • KIỂM ĐỊNH ẢNH THẬT 100%
-            </span>
-            <h1 class="h2 fw-bold mb-2">
-                <i class="bi bi-book-half text-success me-2"></i>Tủ Sách Cũ Pass Rẻ Cho Học Sinh 2k9
+<div class="bg-white rounded-4 border used-books-filter-card mb-3 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+            <h1 class="h4 fw-bold mb-0">
+                <i class="bi bi-book-half text-success me-2"></i>Tủ Sách Cũ Pass Rẻ
             </h1>
-            <p class="text-muted mb-0">
-                Mỗi cuốn đều có phiếu kiểm định bìa, mức độ viết note và ảnh chụp thật bên trong. Hỗ trợ đặt giữ sách 24h trước khi chốt đơn.
+            <p class="text-muted mb-0" style="font-size: 0.85rem;">
+                Sách đã kiểm định ảnh thật &bull; Hỗ trợ giữ sách 24h
             </p>
         </div>
-        <div class="col-lg-4 text-lg-end">
-            <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 px-3 py-2">
-                @Model.UsedBooks.Count(u => !u.IsSold && !u.IsReserved) cuốn đang còn hàng
-            </span>
-        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold">
+            @availableCount cuốn đang còn hàng
+        </span>
     </div>
 
-    <hr class="my-4" />
+    <!-- Hàng 1: Thanh tìm kiếm & lọc chính trên 1 dòng -->
+    <form method="get" asp-action="Index" class="row g-2 align-items-center used-filter-row mt-1">
+        <input type="hidden" name="quickFilter" id="usedQuickFilterInput" value="@Model.QuickFilter" />
 
-    <form method="get" asp-action="Index" class="row g-3 align-items-end">
-        <input type="hidden" name="quickFilter" value="@Model.QuickFilter" />
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold">Môn học</label>
-            <select name="categoryId" class="form-select">
-                <option value="">-- Tất cả môn học --</option>
+        <div class="col-6 col-md-3 col-lg-3">
+            <select name="categoryId" class="form-select" aria-label="Môn học">
+                <option value="">Tất cả môn học</option>
                 @foreach (var cat in Model.Categories)
                 {
                     <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
                 }
             </select>
         </div>
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold">Trạng thái</label>
-            <select name="status" class="form-select">
-                <option value="">-- Tất cả trạng thái --</option>
+
+        <div class="col-6 col-md-3 col-lg-2">
+            <select name="status"
+                    class="form-select"
+                    aria-label="Trạng thái"
+                    onchange="if (document.getElementById('usedQuickFilterInput').value === 'available') { document.getElementById('usedQuickFilterInput').value = ''; }">
+                <option value="">Tất cả trạng thái</option>
                 <option value="available" selected="@(Model.Status == "available")">Còn hàng</option>
                 <option value="reserved" selected="@(Model.Status == "reserved")">Đang giữ (24h)</option>
                 <option value="sold" selected="@(Model.Status == "sold")">Đã bán</option>
             </select>
         </div>
-        <div class="col-md-4">
-            <label class="form-label small fw-semibold">Tìm kiếm sách cũ</label>
-            <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tên sách, tình trạng, ghi chú..." />
+
+        <div class="col-12 col-md-3 col-lg-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text"
+                       name="keyword"
+                       value="@Model.Keyword"
+                       class="form-control border-start-0"
+                       placeholder="Tìm tên sách, ghi chú..." />
+            </div>
         </div>
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-fill fw-semibold">
+
+        <div class="col-12 col-md-3 col-lg-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary fw-semibold flex-grow-1 text-nowrap">
                 <i class="bi bi-funnel-fill me-1"></i>Lọc
             </button>
-            <a asp-action="Index" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
-                <i class="bi bi-arrow-counterclockwise"></i>
+            <a asp-action="Index" class="btn btn-outline-secondary text-nowrap px-3" title="Đặt lại bộ lọc">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Đặt lại
             </a>
         </div>
     </form>
 
-    <hr class="my-3" />
-
-    <!-- Bộ lọc nhanh (Quick Filter Pills) -->
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="small fw-semibold text-muted me-1"><i class="bi bi-lightning-fill text-warning me-1"></i>Lọc nhanh:</span>
+    <!-- Hàng 2: Lọc nhanh dạng pill gọn nhẹ -->
+    <div class="books-filter-strip mt-2">
         <a asp-action="Index"
            asp-route-categoryId="@Model.CategoryId"
            asp-route-status="@Model.Status"
            asp-route-keyword="@Model.Keyword"
-           class="btn quick-filter-pill @(string.IsNullOrEmpty(qf) ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
-            <i class="bi bi-grid"></i>Tất cả
+           class="btn books-filter-pill @(string.IsNullOrEmpty(qf) ? "btn-primary text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-grid me-1"></i>Tất cả
         </a>
         <a asp-action="Index"
            asp-route-categoryId="@Model.CategoryId"
            asp-route-keyword="@Model.Keyword"
-           asp-route-quickFilter="available"
-           class="btn quick-filter-pill @(qf == "available" ? "btn-success text-white" : "btn-outline-secondary bg-light text-dark")">
-            <i class="bi bi-check-circle"></i>Còn hàng
-        </a>
-        <a asp-action="Index"
-           asp-route-categoryId="@Model.CategoryId"
-           asp-route-status="@Model.Status"
-           asp-route-keyword="@Model.Keyword"
-           asp-route-quickFilter="clean"
-           class="btn quick-filter-pill @(qf == "clean" ? "btn-primary text-white" : "btn-outline-secondary bg-light text-dark")">
-            <i class="bi bi-stars"></i>Sạch như mới (Chưa viết)
+           asp-route-quickFilter="@(qf == "available" ? null : "available")"
+           class="btn books-filter-pill @(qf == "available" ? "btn-success text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-check-circle me-1"></i>Còn hàng
         </a>
         <a asp-action="Index"
            asp-route-categoryId="@Model.CategoryId"
            asp-route-status="@Model.Status"
            asp-route-keyword="@Model.Keyword"
-           asp-route-quickFilter="hasnote"
-           class="btn quick-filter-pill @(qf == "hasnote" ? "btn-accent" : "btn-outline-secondary bg-light text-dark")">
-            <i class="bi bi-journal-text"></i>Có note giải hay
+           asp-route-quickFilter="@(qf == "clean" ? null : "clean")"
+           class="btn books-filter-pill @(qf == "clean" ? "btn-primary text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-stars me-1"></i>Sạch như mới
         </a>
         <a asp-action="Index"
            asp-route-categoryId="@Model.CategoryId"
            asp-route-status="@Model.Status"
            asp-route-keyword="@Model.Keyword"
-           asp-route-quickFilter="under80k"
-           class="btn quick-filter-pill @(qf == "under80k" ? "btn-success text-white" : "btn-outline-secondary bg-light text-dark")">
-            <i class="bi bi-tag"></i>Dưới 80k
+           asp-route-quickFilter="@(qf == "hasnote" ? null : "hasnote")"
+           class="btn books-filter-pill @(qf == "hasnote" ? "btn-accent shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-journal-text me-1"></i>Có note giải hay
+        </a>
+        <a asp-action="Index"
+           asp-route-categoryId="@Model.CategoryId"
+           asp-route-status="@Model.Status"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-quickFilter="@(qf == "under80k" ? null : "under80k")"
+           class="btn books-filter-pill @(qf == "under80k" ? "btn-success text-white shadow-sm" : "btn-light border text-dark")">
+            <i class="bi bi-tag me-1"></i>Dưới 80k
         </a>
     </div>
 </div>

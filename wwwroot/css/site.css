@@ -992,13 +992,68 @@ body.has-compare-bar .chatbot-fab-wrap {
 }
 
 /* Book Details Compact Layout & Gallery */
+.book-detail-frame {
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
 .book-detail-main-img {
     max-height: 430px;
     width: 100%;
     object-fit: contain;
     background: #f8fafc;
-    cursor: zoom-in;
-    transition: transform 0.2s ease;
+    cursor: default;
+    transition: opacity 0.2s ease;
+}
+
+/* Books Index Horizontal Pill Filter Strip */
+.books-filter-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.books-filter-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.books-filter-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+}
+
+/* UsedBooks Compact Filter Card */
+.used-books-filter-card {
+    padding: 1rem 1.25rem;
+}
+
+.used-filter-row .form-select,
+.used-filter-row .form-control,
+.used-filter-row .input-group-text,
+.used-filter-row .btn {
+    height: 36px;
+    font-size: 0.85rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
+.used-filter-row .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .book-detail-thumb {

@@ -91,4 +91,6 @@ public class UsedBook
 
     [Display(Name = "Ngày đăng")]
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public ICollection<UsedBookReservation> Reservations { get; set; } = new List<UsedBookReservation>();
 }

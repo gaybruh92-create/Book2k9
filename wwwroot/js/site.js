@@ -1,7 +1,9 @@
 ﻿(function () {
     const SAVED_KEY = 'bs2k9_saved_books';
     const COMPARE_KEY = 'bs2k9_compare_books';
-    let serverSavedItems = null;
+    let serverSavedItems = Array.isArray(window.BS2K9_STUDENT && window.BS2K9_STUDENT.savedItems)
+        ? window.BS2K9_STUDENT.savedItems
+        : null;
 
     function isStudentLoggedIn() {
         return !!(window.BS2K9_STUDENT && window.BS2K9_STUDENT.isAuthenticated);
@@ -19,6 +21,43 @@
 
     function saveJsonArray(key, items) {
         localStorage.setItem(key, JSON.stringify(items));
+    }
+
+    function normalizeSavedItem(raw) {
+        if (!raw || raw.id === undefined || raw.id === null) return null;
+        const itemType = raw.itemType === 'used' ? 'used' : 'book';
+        const idStr = String(raw.id);
+        const itemKey = raw.itemKey ? String(raw.itemKey) : (itemType + '-' + idStr);
+        const defaultUrl = (itemType === 'used' ? '/UsedBooks/Details/' : '/Books/Details/') + idStr;
+        return {
+            itemKey: itemKey,
+            itemType: itemType,
+            id: idStr,
+            title: raw.title || '',
+            subtitle: raw.subtitle || raw.author || '',
+            category: raw.category || '',
+            salePrice: raw.salePrice || '',
+            originalPrice: raw.originalPrice || '',
+            imageUrl: raw.imageUrl || '/images/placeholder-book.svg',
+            url: raw.url || defaultUrl,
+            affiliateUrl: raw.affiliateUrl || (itemType === 'used' ? defaultUrl : '#'),
+            statusLabel: raw.statusLabel || (itemType === 'used' ? 'Còn hàng' : 'Sách luyện thi'),
+            statusBadgeClass: raw.statusBadgeClass || (itemType === 'used' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'),
+            isUnavailable: !!raw.isUnavailable
+        };
+    }
+
+    function loadLocalSavedItems() {
+        return loadJsonArray(SAVED_KEY)
+            .map(normalizeSavedItem)
+            .filter(Boolean);
+    }
+
+    function getButtonItemMeta(btn) {
+        const itemType = btn.dataset.itemType === 'used' ? 'used' : 'book';
+        const id = String(btn.dataset.bookId || btn.dataset.itemId || '');
+        const itemKey = btn.dataset.itemKey ? String(btn.dataset.itemKey) : (itemType + '-' + id);
+        return { itemType, id, itemKey };
     }
 
     function escapeHtml(str) {
@@ -47,34 +86,36 @@
 
     function getActiveSavedItems() {
         if (isStudentLoggedIn() && Array.isArray(serverSavedItems)) {
-            return serverSavedItems;
+            return serverSavedItems.map(normalizeSavedItem).filter(Boolean);
         }
-        return loadJsonArray(SAVED_KEY);
+        return loadLocalSavedItems();
     }
 
-    function getSavedIdSet() {
+    function getSavedKeySet() {
         if (isStudentLoggedIn()) {
             if (Array.isArray(serverSavedItems)) {
-                return new Set(serverSavedItems.map(b => String(b.id)));
+                return new Set(serverSavedItems.map(normalizeSavedItem).filter(Boolean).map(b => b.itemKey));
             }
-            const serverIds = Array.isArray(window.BS2K9_STUDENT.savedIds) ? window.BS2K9_STUDENT.savedIds : [];
-            return new Set(serverIds.map(id => String(id)));
+            const serverKeys = Array.isArray(window.BS2K9_STUDENT && window.BS2K9_STUDENT.savedKeys)
+                ? window.BS2K9_STUDENT.savedKeys
+                : [];
+            return new Set(serverKeys.map(k => String(k)));
         }
-        return new Set(loadJsonArray(SAVED_KEY).map(b => String(b.id)));
+        return new Set(loadLocalSavedItems().map(b => b.itemKey));
     }
 
     function renderSavedUI() {
         const items = getActiveSavedItems();
-        const savedIds = getSavedIdSet();
+        const savedKeys = getSavedKeySet();
 
         const badge = document.getElementById('savedBooksCountBadge');
         if (badge) {
-            badge.textContent = String(savedIds.size);
+            badge.textContent = String(savedKeys.size);
         }
 
         document.querySelectorAll('.js-save-book-btn').forEach(btn => {
-            const id = String(btn.dataset.bookId || '');
-            const isSaved = savedIds.has(id);
+            const meta = getButtonItemMeta(btn);
+            const isSaved = savedKeys.has(meta.itemKey);
             const isFull = btn.dataset.labelMode === 'full';
             const icon = btn.querySelector('i');
             const labelSpan = btn.querySelector('span');
@@ -102,28 +143,38 @@
                     '<div class="text-center text-muted py-5">' +
                     '<i class="bi bi-bookmark-heart fs-1 d-block mb-2 opacity-50"></i>' +
                     '<div class="fw-semibold mb-1">Chưa có sách nào được lưu</div>' +
-                    '<small>Bấm nút <strong>Lưu sách quan tâm</strong> để lưu lại các đầu sách bạn đang cân nhắc nhé.</small>' +
+                    '<small>Bấm nút <strong>Lưu sách quan tâm</strong> trên sách luyện thi hoặc sách cũ để lưu lại nhé.</small>' +
                     '</div>';
                 if (clearBtn) clearBtn.style.display = 'none';
             } else {
                 if (clearBtn) clearBtn.style.display = isStudentLoggedIn() ? 'none' : 'inline-block';
                 listEl.innerHTML = items.map(b => {
-                    const safeUrl = escapeHtml(b.url || ('/Books/Details/' + b.id));
-                    const safeAff = escapeHtml(b.affiliateUrl || '#');
+                    const safeUrl = escapeHtml(b.url || '#');
+                    const safeAff = escapeHtml(b.affiliateUrl || b.url || '#');
                     const safeImg = escapeHtml(b.imageUrl || '/images/placeholder-book.svg');
+                    const isUsed = b.itemType === 'used';
+                    const typeBadge = isUsed
+                        ? '<span class="badge bg-success-subtle text-success me-1" style="font-size:0.65rem;">Sách cũ</span>'
+                        : '<span class="badge bg-primary-subtle text-primary me-1" style="font-size:0.65rem;">Sách luyện thi</span>';
+                    const statusBadge = isUsed && b.statusLabel
+                        ? '<span class="badge ' + escapeHtml(b.statusBadgeClass || 'bg-light text-dark') + '" style="font-size:0.65rem;">' + escapeHtml(b.statusLabel) + '</span>'
+                        : '';
+                    const actionsHtml = isUsed
+                        ? '<a href="' + safeUrl + '" class="btn btn-primary btn-sm py-0 px-2" style="font-size: 0.72rem;">Xem &amp; Quét QR Zalo</a>'
+                        : '<a href="' + safeUrl + '" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.72rem;">Chi tiết</a>' +
+                          '<a href="' + safeAff + '" target="_blank" rel="noopener" class="btn btn-accent btn-sm py-0 px-2" style="font-size: 0.72rem;">Mua ngay</a>';
+
                     return (
                         '<div class="d-flex gap-3 p-2 border rounded-3 bg-light align-items-center">' +
-                        '<img src="' + safeImg + '" alt="" class="rounded-2 border" style="width: 52px; height: 68px; object-fit: cover;" onerror="this.onerror=null;this.src=\'/images/placeholder-book.svg\';" />' +
+                        '<img src="' + safeImg + '" alt="" class="rounded-2 border flex-shrink-0" style="width: 52px; height: 68px; object-fit: cover;" onerror="this.onerror=null;this.src=\'/images/placeholder-book.svg\';" />' +
                         '<div class="flex-grow-1 overflow-hidden">' +
+                        '<div class="d-flex flex-wrap align-items-center gap-1 mb-1">' + typeBadge + statusBadge + '</div>' +
                         '<a href="' + safeUrl + '" class="fw-bold small text-dark text-decoration-none d-block text-truncate">' + escapeHtml(b.title) + '</a>' +
-                        '<div class="text-muted" style="font-size: 0.75rem;">' + escapeHtml(b.author) + '</div>' +
+                        '<div class="text-muted text-truncate" style="font-size: 0.75rem;">' + escapeHtml(b.subtitle) + '</div>' +
                         '<div class="fw-bold text-danger small">' + escapeHtml(b.salePrice) + '</div>' +
-                        '<div class="d-flex gap-2 mt-1">' +
-                        '<a href="' + safeUrl + '" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.72rem;">Chi tiết</a>' +
-                        '<a href="' + safeAff + '" target="_blank" rel="noopener" class="btn btn-accent btn-sm py-0 px-2" style="font-size: 0.72rem;">Mua ngay</a>' +
+                        '<div class="d-flex gap-2 mt-1 flex-wrap">' + actionsHtml + '</div>' +
                         '</div>' +
-                        '</div>' +
-                        '<button type="button" class="btn btn-sm text-danger border-0 js-remove-saved-book" data-book-id="' + escapeHtml(b.id) + '" title="Xóa">' +
+                        '<button type="button" class="btn btn-sm text-danger border-0 js-remove-saved-book" data-item-type="' + escapeHtml(b.itemType) + '" data-book-id="' + escapeHtml(b.id) + '" data-item-key="' + escapeHtml(b.itemKey) + '" title="Xóa">' +
                         '<i class="bi bi-x-lg"></i>' +
                         '</button>' +
                         '</div>'
@@ -135,20 +186,28 @@
 
     async function syncSavedWithServer() {
         if (!isStudentLoggedIn()) return;
-        const localItems = loadJsonArray(SAVED_KEY);
-        const bookIds = localItems.map(b => parseInt(b.id, 10)).filter(n => !isNaN(n) && n > 0);
+        const localItems = loadLocalSavedItems();
+        const bookIds = localItems
+            .filter(b => b.itemType === 'book')
+            .map(b => parseInt(b.id, 10))
+            .filter(n => !isNaN(n) && n > 0);
+        const usedBookIds = localItems
+            .filter(b => b.itemType === 'used')
+            .map(b => parseInt(b.id, 10))
+            .filter(n => !isNaN(n) && n > 0);
+
         try {
             const resp = await fetch('/Account/SyncLocalSavedBooks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ bookIds })
+                body: JSON.stringify({ bookIds, usedBookIds })
             });
             if (!resp.ok) return;
             const data = await resp.json();
             if (data.authenticated) {
                 serverSavedItems = data.items || [];
-                window.BS2K9_STUDENT.savedIds = serverSavedItems.map(i => parseInt(i.id, 10));
-                if (bookIds.length > 0) {
+                window.BS2K9_STUDENT.savedKeys = data.savedKeys || serverSavedItems.map(i => i.itemKey);
+                if (bookIds.length > 0 || usedBookIds.length > 0) {
                     saveJsonArray(SAVED_KEY, []);
                 }
                 renderSavedUI();
@@ -158,18 +217,23 @@
         }
     }
 
-    async function toggleServerSavedBook(bookId) {
+    async function toggleServerSavedBook(itemType, itemId) {
         try {
+            const numericId = parseInt(itemId, 10);
             const resp = await fetch('/Account/ToggleSavedBook', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ bookId: parseInt(bookId, 10) })
+                body: JSON.stringify({
+                    itemType: itemType === 'used' ? 'used' : 'book',
+                    itemId: numericId,
+                    bookId: itemType === 'book' ? numericId : 0
+                })
             });
             if (!resp.ok) return;
             const data = await resp.json();
             if (data.authenticated) {
                 serverSavedItems = data.items || [];
-                window.BS2K9_STUDENT.savedIds = serverSavedItems.map(i => parseInt(i.id, 10));
+                window.BS2K9_STUDENT.savedKeys = data.savedKeys || serverSavedItems.map(i => i.itemKey);
                 renderSavedUI();
                 showToastMessage(
                     data.isSaved
@@ -226,7 +290,7 @@
             '<div class="d-flex gap-2 mt-auto">' +
             '<a href="' + safeUrl + '" class="btn btn-outline-primary btn-sm rounded-pill px-3">Chi tiết</a>' +
             '<a href="' + safeAff + '" target="_blank" rel="noopener" class="btn btn-accent btn-sm rounded-pill flex-fill fw-semibold">' +
-            '<i class="bi bi-bag-check-fill me-1"></i>Mua trên Shopee' +
+            '<i class="bi bi-bag-check-fill me-1"></i>Mua ngay' +
             '</a>' +
             '</div>' +
             '</div>' +
@@ -303,27 +367,35 @@
         const saveBtn = e.target.closest('.js-save-book-btn');
         if (saveBtn) {
             e.preventDefault();
-            const id = String(saveBtn.dataset.bookId || '');
-            if (!id) return;
+            const meta = getButtonItemMeta(saveBtn);
+            if (!meta.id) return;
 
             if (isStudentLoggedIn()) {
-                toggleServerSavedBook(id);
+                toggleServerSavedBook(meta.itemType, meta.id);
                 return;
             }
 
-            const items = loadJsonArray(SAVED_KEY);
-            const existingIndex = items.findIndex(b => String(b.id) === id);
+            const items = loadLocalSavedItems();
+            const existingIndex = items.findIndex(b => b.itemKey === meta.itemKey);
             if (existingIndex >= 0) {
                 items.splice(existingIndex, 1);
             } else {
+                const defaultUrl = (meta.itemType === 'used' ? '/UsedBooks/Details/' : '/Books/Details/') + meta.id;
                 items.unshift({
-                    id: id,
+                    itemKey: meta.itemKey,
+                    itemType: meta.itemType,
+                    id: meta.id,
                     title: saveBtn.dataset.bookTitle || '',
-                    author: saveBtn.dataset.bookAuthor || '',
+                    subtitle: saveBtn.dataset.bookAuthor || '',
+                    category: saveBtn.dataset.bookCategory || '',
                     salePrice: saveBtn.dataset.bookPrice || '',
+                    originalPrice: saveBtn.dataset.bookOriginalPrice || '',
                     imageUrl: saveBtn.dataset.bookImage || '/images/placeholder-book.svg',
-                    url: saveBtn.dataset.bookUrl || ('/Books/Details/' + id),
-                    affiliateUrl: saveBtn.dataset.bookAffiliate || '#'
+                    url: saveBtn.dataset.bookUrl || defaultUrl,
+                    affiliateUrl: saveBtn.dataset.bookAffiliate || defaultUrl,
+                    statusLabel: saveBtn.dataset.statusLabel || (meta.itemType === 'used' ? 'Còn hàng' : 'Sách luyện thi'),
+                    statusBadgeClass: saveBtn.dataset.statusClass || (meta.itemType === 'used' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'),
+                    isUnavailable: saveBtn.dataset.isUnavailable === 'true'
                 });
                 const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
                 showToastMessage(
@@ -340,7 +412,7 @@
         if (affBtn && !isStudentLoggedIn()) {
             const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
             showToastMessage(
-                '<i class="bi bi-person-heart text-primary me-1"></i>Mẹo 2k9: <a href="/Account/Login?returnUrl=' + returnUrl + '" class="fw-bold text-primary">Đăng nhập tài khoản</a> để lưu sách &amp; theo dõi lộ trình ôn thi nhé!',
+                '<i class="bi bi-person-heart text-primary me-1"></i>Mẹo nhỏ: <a href="/Account/Login?returnUrl=' + returnUrl + '" class="fw-bold text-primary">Đăng nhập tài khoản</a> để lưu sách &amp; theo dõi lộ trình ôn thi nhé!',
                 'info'
             );
             return;
@@ -348,12 +420,13 @@
 
         const removeSavedBtn = e.target.closest('.js-remove-saved-book');
         if (removeSavedBtn) {
-            const id = String(removeSavedBtn.dataset.bookId || '');
+            const meta = getButtonItemMeta(removeSavedBtn);
+            if (!meta.id) return;
             if (isStudentLoggedIn()) {
-                toggleServerSavedBook(id);
+                toggleServerSavedBook(meta.itemType, meta.id);
                 return;
             }
-            saveJsonArray(SAVED_KEY, loadJsonArray(SAVED_KEY).filter(b => String(b.id) !== id));
+            saveJsonArray(SAVED_KEY, loadLocalSavedItems().filter(b => b.itemKey !== meta.itemKey));
             renderSavedUI();
             return;
         }

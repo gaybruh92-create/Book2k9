@@ -8,7 +8,7 @@
         <i class="bi bi-mortarboard-fill"></i>VỀ @Model.SiteName.ToUpper()
         <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.65rem;">THPT</span>
     </span>
-    <h1 class="fw-bold mb-3">Lộ Trình Chọn Sách Ôn Thi THPT Cho Học Sinh 2k9</h1>
+    <h1 class="fw-bold mb-3">Lộ Trình Chọn Sách Ôn Thi Cho Học Sinh THPT</h1>
     <p class="lead text-muted mb-4">@Model.Description</p>
 
     <div class="row g-4">
@@ -37,7 +37,7 @@
 </div>
 
 @{
-    var contactTitle = string.IsNullOrWhiteSpace(Model.ContactTitle) ? "Liên hệ tư vấn 2k9" : Model.ContactTitle;
+    var contactTitle = string.IsNullOrWhiteSpace(Model.ContactTitle) ? "Liên hệ tư vấn THPT" : Model.ContactTitle;
     var facebookUrl = string.IsNullOrWhiteSpace(Model.FacebookUrl) ? Model.FanpageUrl : Model.FacebookUrl;
     var cleanPhoneHref = new string((Model.Hotline ?? string.Empty).Where(c => char.IsDigit(c) || c == '+').ToArray());
     var qrChannels = new[]

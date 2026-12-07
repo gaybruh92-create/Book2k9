@@ -16,7 +16,7 @@ public class ContactSettingsViewModel
     [Required(ErrorMessage = "Vui lòng nhập SĐT / Hotline liên hệ.")]
     [StringLength(30)]
     [Display(Name = "Hotline / SĐT Zalo cá nhân")]
-    public string Hotline { get; set; } = string.Empty;
+    public string Hotline { get; set; } = "0981498710";
 
     [Required(ErrorMessage = "Vui lòng nhập Email liên hệ.")]
     [EmailAddress(ErrorMessage = "Email liên hệ không đúng định dạng.")]
@@ -31,8 +31,8 @@ public class ContactSettingsViewModel
 
     [Required(ErrorMessage = "Vui lòng nhập link Zalo.")]
     [StringLength(300)]
-    [Display(Name = "Link Zalo (vd: https://zalo.me/...)")]
-    public string ZaloUrl { get; set; } = string.Empty;
+    [Display(Name = "Link Zalo (vd: https://zalo.me/0981498710)")]
+    public string ZaloUrl { get; set; } = "https://zalo.me/0981498710";
 
     [Required(ErrorMessage = "Vui lòng nhập link Facebook.")]
     [StringLength(300)]

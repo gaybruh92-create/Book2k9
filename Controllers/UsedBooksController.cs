@@ -1,5 +1,6 @@
 using Bookstore2k9.Data;
 using Bookstore2k9.Models.ViewModels;
+using Bookstore2k9.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,14 +9,23 @@ namespace Bookstore2k9.Controllers;
 public class UsedBooksController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly StudentAuthService _studentAuth;
+    private readonly UsedBookReservationService _reservationService;
 
-    public UsedBooksController(AppDbContext context)
+    public UsedBooksController(
+        AppDbContext context,
+        StudentAuthService studentAuth,
+        UsedBookReservationService reservationService)
     {
         _context = context;
+        _studentAuth = studentAuth;
+        _reservationService = reservationService;
     }
 
     public async Task<IActionResult> Index(int? categoryId, string? status, string? keyword, string? quickFilter = null)
     {
+        await _reservationService.ReleaseExpiredReservationsAsync();
+
         var categories = await _context.Categories
             .AsNoTracking()
             .OrderBy(c => c.DisplayOrder)
@@ -92,6 +102,8 @@ public class UsedBooksController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
+        await _reservationService.ReleaseExpiredReservationsAsync(id);
+
         var usedBook = await _context.UsedBooks
             .AsNoTracking()
             .Include(u => u.Category)
@@ -111,33 +123,21 @@ public class UsedBooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Reserve(int id, string customerName, string customerContact)
     {
-        var usedBook = await _context.UsedBooks.FindAsync(id);
-        if (usedBook == null) return NotFound();
+        var currentStudent = await _studentAuth.GetCurrentStudentAsync(HttpContext);
+        var result = await _reservationService.ReserveAsync(id, customerName, customerContact, currentStudent);
 
-        if (usedBook.IsSold)
+        if (result.IsNotFound)
         {
-            TempData["Error"] = "Rất tiếc, cuốn sách cũ này vừa được bán rồi.";
+            return NotFound();
+        }
+
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = result.Message;
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        if (usedBook.IsReserved)
-        {
-            TempData["Error"] = "Sách này hiện đang có bạn khác đặt giữ tạm thời.";
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        if (string.IsNullOrWhiteSpace(customerName) || string.IsNullOrWhiteSpace(customerContact))
-        {
-            TempData["Error"] = "Vui lòng nhập đầy đủ Họ tên và Số điện thoại / Zalo để đặt giữ sách.";
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        usedBook.IsReserved = true;
-        usedBook.ReservedBy = $"{customerName.Trim()} - {customerContact.Trim()}";
-        usedBook.ReservedAt = DateTime.Now;
-        await _context.SaveChangesAsync();
-
-        TempData["Success"] = $"Đã đặt giữ cuốn \"{usedBook.Title}\" trong 24h thành công! Bookstore sẽ liên hệ qua {customerContact.Trim()} để xác nhận.";
+        TempData["Success"] = result.Message;
         return RedirectToAction(nameof(Details), new { id });
     }
 }

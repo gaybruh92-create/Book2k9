@@ -1,5 +1,6 @@
 using Bookstore2k9.Data;
 using Bookstore2k9.Models;
+using Bookstore2k9.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,16 +14,23 @@ public class UsedBooksController : Controller
 {
     private readonly AppDbContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly UsedBookReservationService _reservationService;
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"];
 
-    public UsedBooksController(AppDbContext context, IWebHostEnvironment env)
+    public UsedBooksController(
+        AppDbContext context,
+        IWebHostEnvironment env,
+        UsedBookReservationService reservationService)
     {
         _context = context;
         _env = env;
+        _reservationService = reservationService;
     }
 
     public async Task<IActionResult> Index(int? categoryId, string? status, string? keyword)
     {
+        await _reservationService.ReleaseExpiredReservationsAsync();
+
         ViewBag.Categories = new SelectList(
             await _context.Categories.AsNoTracking().OrderBy(c => c.DisplayOrder).ToListAsync(),
             "Id", "Name", categoryId);
@@ -80,7 +88,7 @@ public class UsedBooksController : Controller
             WritingLevel = "Sạch sẽ, ít ghi chú",
             PublishYear = 2026,
             ImageUrl = "/images/placeholder-book.svg",
-            ContactLink = "https://zalo.me/0988209209"
+            ContactLink = "https://zalo.me/0981498710"
         });
     }
 
@@ -229,6 +237,16 @@ public class UsedBooksController : Controller
 
         _context.Update(model);
         await _context.SaveChangesAsync();
+
+        if (model.IsSold)
+        {
+            await _reservationService.CompleteActiveReservationAsync(model.Id);
+        }
+        else if (!model.IsReserved)
+        {
+            await _reservationService.CancelActiveReservationsByAdminAsync(model.Id);
+        }
+
         TempData["Success"] = $"Đã cập nhật sách cũ \"{model.Title}\".";
         return RedirectToAction(nameof(Index));
     }
@@ -247,6 +265,11 @@ public class UsedBooksController : Controller
         }
 
         await _context.SaveChangesAsync();
+        if (usedBook.IsSold)
+        {
+            await _reservationService.CompleteActiveReservationAsync(usedBook.Id);
+        }
+
         TempData["Success"] = $"Đã chuyển sách \"{usedBook.Title}\" sang trạng thái {(usedBook.IsSold ? "Đã bán" : "Còn hàng")}.";
         return RedirectToAction(nameof(Index), new { categoryId, status, keyword });
     }
@@ -262,6 +285,7 @@ public class UsedBooksController : Controller
         usedBook.ReservedBy = null;
         usedBook.ReservedAt = null;
         await _context.SaveChangesAsync();
+        await _reservationService.CancelActiveReservationsByAdminAsync(usedBook.Id);
 
         TempData["Success"] = $"Đã hủy giữ sách \"{usedBook.Title}\" và mở bán lại.";
         return RedirectToAction(nameof(Index), new { categoryId, status, keyword });

@@ -53,6 +53,7 @@ public class ChatbotController : Controller
     private readonly IConfiguration _configuration;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IMemoryCache _cache;
+    private readonly UsedBookReservationService _reservationService;
     private readonly ILogger<ChatbotController> _logger;
 
     public ChatbotController(
@@ -61,6 +62,7 @@ public class ChatbotController : Controller
         IConfiguration configuration,
         IHttpClientFactory httpClientFactory,
         IMemoryCache cache,
+        UsedBookReservationService reservationService,
         ILogger<ChatbotController> logger)
     {
         _context = context;
@@ -68,6 +70,7 @@ public class ChatbotController : Controller
         _configuration = configuration;
         _httpClientFactory = httpClientFactory;
         _cache = cache;
+        _reservationService = reservationService;
         _logger = logger;
     }
 
@@ -113,6 +116,12 @@ public class ChatbotController : Controller
 
     private async Task<ChatbotCatalogSnapshot> GetCatalogSnapshotAsync()
     {
+        var releasedCount = await _reservationService.ReleaseExpiredReservationsAsync();
+        if (releasedCount > 0)
+        {
+            _cache.Remove("bs_chatbot_catalog_v1");
+        }
+
         return await _cache.GetOrCreateAsync("bs_chatbot_catalog_v1", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
@@ -893,25 +902,8 @@ public class ChatbotController : Controller
     private static bool IsContactIntent(string norm) =>
         Regex.IsMatch(norm, @"\b(zalo|facebook|fb|fanpage|lien\s*he|hotline|sdt|so\s*dien\s*thoai|dia\s*chi|qr)\b");
 
-    private static string NormalizeText(string input)
-    {
-        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
-        var formD = input.Normalize(NormalizationForm.FormD);
-        var sb = new StringBuilder(formD.Length);
-        foreach (var ch in formD)
-        {
-            var cat = CharUnicodeInfo.GetUnicodeCategory(ch);
-            if (cat != UnicodeCategory.NonSpacingMark)
-            {
-                sb.Append(ch);
-            }
-        }
-        return sb.ToString()
-            .Normalize(NormalizationForm.FormC)
-            .Replace('đ', 'd')
-            .Replace('Đ', 'D')
-            .ToLowerInvariant();
-    }
+    private static string NormalizeText(string input) =>
+        VietnameseTextHelper.RemoveDiacritics(input);
 
     private static string FormatPrice(decimal amount) =>
         string.Format(ViPriceFormat, "{0:N0}đ", amount);

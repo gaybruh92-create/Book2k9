@@ -1,6 +1,6 @@
 @model Bookstore2k9.Models.ViewModels.StudentAuthPageViewModel
 @{
-    ViewData["Title"] = Model.ActiveTab == "register" ? "Đăng ký tài khoản học viên" : "Đăng nhập học viên 2k9";
+    ViewData["Title"] = Model.ActiveTab == "register" ? "Đăng ký tài khoản học viên" : "Đăng nhập tài khoản học viên";
     var isRegister = Model.ActiveTab == "register";
 }
 
@@ -12,7 +12,7 @@
                  style="background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);">
                 <div>
                     <span class="badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold mb-1" style="font-size: 0.7rem;">
-                        <i class="bi bi-mortarboard-fill me-1"></i>TÀI KHOẢN SĨ TỬ 2K9
+                        <i class="bi bi-mortarboard-fill me-1"></i>TÀI KHOẢN HỌC VIÊN THPT
                     </span>
                     <div class="fw-bold small">Lưu tủ sách &amp; đặt giữ sách cũ 24h</div>
                 </div>
@@ -25,7 +25,7 @@
                      style="background: linear-gradient(155deg, #0f172a 0%, #1d4ed8 60%, #0284c7 100%);">
                     <div>
                         <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold mb-3">
-                            <i class="bi bi-mortarboard-fill me-1"></i>TÀI KHOẢN SĨ TỬ 2K9
+                            <i class="bi bi-mortarboard-fill me-1"></i>TÀI KHOẢN HỌC VIÊN THPT
                         </span>
                         <h2 class="h3 fw-bold mb-3">Lưu Tủ Sách Ôn Thi &amp; Theo Dõi Đơn Pass Sách Cũ</h2>
                         <ul class="list-unstyled small d-grid gap-2 text-white-50">
@@ -126,7 +126,7 @@
                                 <input type="hidden" asp-for="Login.ReturnUrl" />
                                 <div class="mb-3">
                                     <label asp-for="Login.Email" class="form-label small fw-semibold"></label>
-                                    <input asp-for="Login.Email" class="form-control" placeholder="hocsinh2k9@gmail.com" />
+                                    <input asp-for="Login.Email" class="form-control" placeholder="hocvien@gmail.com" />
                                     <span asp-validation-for="Login.Email" class="text-danger small"></span>
                                 </div>
                                 <div class="mb-3">
@@ -150,7 +150,7 @@
                                 <input type="hidden" asp-for="Register.ReturnUrl" />
                                 <div class="mb-3">
                                     <label asp-for="Register.FullName" class="form-label small fw-semibold"></label>
-                                    <input asp-for="Register.FullName" class="form-control" placeholder="Nguyễn Minh Anh (2k9)" />
+                                    <input asp-for="Register.FullName" class="form-control" placeholder="Nguyễn Minh Anh" />
                                     <span asp-validation-for="Register.FullName" class="text-danger small"></span>
                                 </div>
                                 <div class="row g-2 mb-3">
@@ -207,7 +207,7 @@
             </div>
 
             <div class="modal-body p-4">
-                <div class="small text-muted fw-semibold mb-2">Chọn nhanh tài khoản học viên 2k9:</div>
+                <div class="small text-muted fw-semibold mb-2">Chọn nhanh tài khoản học viên:</div>
                 <div id="quickSocialPresetList" class="d-grid gap-2 mb-3"></div>
 
                 <div class="d-flex align-items-center gap-2 my-3">
@@ -226,7 +226,7 @@
                                id="quickSocialNameInput"
                                name="fullName"
                                class="form-control"
-                               placeholder="VD: Trần Minh Anh (2k9)"
+                               placeholder="VD: Trần Minh Anh"
                                maxlength="120"
                                required />
                     </div>
@@ -237,7 +237,7 @@
                                id="quickSocialEmailInput"
                                name="email"
                                class="form-control"
-                               placeholder="minhanh.2k9@gmail.com"
+                               placeholder="minhanh.thpt@gmail.com"
                                maxlength="150"
                                required />
                     </div>
@@ -274,10 +274,10 @@
                     iconClass: 'bi bi-google text-danger',
                     circleClass: 'social-brand-circle is-google',
                     submitClass: 'btn btn-danger w-100 py-2 rounded-pill fw-semibold',
-                    emailPlaceholder: 'hocsinh2k9@gmail.com',
+                    emailPlaceholder: 'hocvien@gmail.com',
                     accounts: [
-                        { name: 'Nguyễn Minh Anh (2k9)', email: 'minhanh.2k9@gmail.com', initial: 'M', color: '#ea4335' },
-                        { name: 'Lê Hoàng Nam (2k9)', email: 'hoangnam.thpt2k9@gmail.com', initial: 'H', color: '#4285f4' }
+                        { name: 'Nguyễn Minh Anh', email: 'minhanh.thpt@gmail.com', initial: 'M', color: '#ea4335' },
+                        { name: 'Lê Hoàng Nam', email: 'hoangnam.thpt@gmail.com', initial: 'H', color: '#4285f4' }
                     ]
                 },
                 Facebook: {
@@ -285,10 +285,10 @@
                     iconClass: 'bi bi-facebook text-primary',
                     circleClass: 'social-brand-circle is-facebook',
                     submitClass: 'btn btn-primary w-100 py-2 rounded-pill fw-semibold',
-                    emailPlaceholder: 'hocsinh2k9@facebook.com',
+                    emailPlaceholder: 'hocvien@facebook.com',
                     accounts: [
-                        { name: 'Nguyễn Minh Anh (2k9)', email: 'minhanh.fb2k9@facebook.com', initial: 'M', color: '#1877f2' },
-                        { name: 'Phạm Thảo Vy (2k9)', email: 'thaovy.2k9@gmail.com', initial: 'T', color: '#0ea5e9' }
+                        { name: 'Nguyễn Minh Anh', email: 'minhanh.fb@facebook.com', initial: 'M', color: '#1877f2' },
+                        { name: 'Phạm Thảo Vy', email: 'thaovy.thpt@gmail.com', initial: 'T', color: '#0ea5e9' }
                     ]
                 }
             };

@@ -117,76 +117,8 @@
     <div class="book-grid-5">
         @foreach (var item in Model.UsedBooks)
         {
-            var savePercent = item.OriginalPrice > item.SalePrice && item.OriginalPrice > 0
-                ? (int)Math.Round((item.OriginalPrice - item.SalePrice) / item.OriginalPrice * 100)
-                : 0;
-            var extraCount = string.IsNullOrWhiteSpace(item.ExtraImages)
-                ? 0
-                : item.ExtraImages.Split(';', StringSplitOptions.RemoveEmptyEntries).Length;
-
             <div id="used-book-@item.Id">
-                <div class="book-card @(item.IsSold ? "opacity-75" : "")" style="@(item.IsSold ? "filter: grayscale(25%);" : "")">
-                    <a asp-action="Details" asp-route-id="@item.Id" class="book-cover-wrap d-block">
-                        <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/placeholder-book.svg" : item.ImageUrl)"
-                             alt="@item.Title"
-                             onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
-
-                        @if (item.IsSold)
-                        {
-                            <span class="book-cover-badge book-badge-tl bg-secondary text-white">Đã bán</span>
-                        }
-                        else if (item.IsReserved)
-                        {
-                            <span class="book-cover-badge book-badge-tl bg-warning text-dark">Đang giữ</span>
-                        }
-                        else
-                        {
-                            <span class="book-cover-badge book-badge-tl bg-success text-white">Còn hàng</span>
-                        }
-
-                        @if (extraCount > 0)
-                        {
-                            <span class="book-cover-badge book-badge-bl book-badge-extra">
-                                +@extraCount ảnh
-                            </span>
-                        }
-
-                        @if (savePercent > 0)
-                        {
-                            <span class="book-cover-badge book-badge-br book-badge-discount">-@savePercent%</span>
-                        }
-                    </a>
-
-                    <div class="book-card-body">
-                        <!-- 1. Một dòng tag nhỏ -->
-                        <div class="book-meta-line">
-                            @if (item.Category != null)
-                            {
-                                <span class="badge bg-primary-subtle text-primary me-1">@item.Category.Name</span>
-                            }
-                            <span class="text-muted">@item.Condition</span>
-                        </div>
-
-                        <!-- 2. Tiêu đề sách tối đa 2 dòng -->
-                        <h6 class="fw-bold book-title-clamp">
-                            <a asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
-                        </h6>
-
-                        <!-- 3. Giá pass & giá gốc cùng hàng -->
-                        <div class="d-flex align-items-baseline gap-2 mt-auto pt-1">
-                            <span class="price-sale @(item.IsSold ? "text-secondary" : "")">@item.SalePrice.ToString("N0")đ</span>
-                            @if (item.OriginalPrice > item.SalePrice)
-                            {
-                                <span class="price-original">@item.OriginalPrice.ToString("N0")đ</span>
-                            }
-                        </div>
-
-                        <!-- 4. Một nút hành động gọn -->
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn @(item.IsSold ? "btn-outline-secondary" : "btn-primary") btn-sm w-100 rounded-pill fw-semibold">
-                            Xem chi tiết
-                        </a>
-                    </div>
-                </div>
+                <partial name="_UsedBookCard" model="item" />
             </div>
         }
     </div>

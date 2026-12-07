@@ -3,50 +3,136 @@
     ViewData["Title"] = "Tìm kiếm sách & tài liệu";
     var keyword = ViewBag.Keyword as string ?? "";
     var books = ViewBag.Books as List<Book> ?? new List<Book>();
+    var usedBooks = ViewBag.UsedBooks as List<UsedBook> ?? new List<UsedBook>();
     var docs = ViewBag.Documents as List<Document> ?? new List<Document>();
+
+    // Ưu tiên hiển thị các khu vực có kết quả lên trên theo đúng thứ tự 1 -> 2 -> 3
+    var sectionOrder = new[]
+    {
+        (Key: "books", HasItems: books.Any(), Order: 1),
+        (Key: "used", HasItems: usedBooks.Any(), Order: 2),
+        (Key: "docs", HasItems: docs.Any(), Order: 3)
+    }
+    .OrderByDescending(s => s.HasItems)
+    .ThenBy(s => s.Order)
+    .ToList();
 }
 
 <div class="bg-white rounded-4 border p-4 mb-4 shadow-sm">
-    <h1 class="h4 fw-bold mb-2">
-        <i class="bi bi-search text-primary me-2"></i>Kết quả tìm kiếm
-        @if (!string.IsNullOrWhiteSpace(keyword))
-        {
-            <span>cho từ khóa "<span class="text-primary">@keyword</span>"</span>
-        }
-    </h1>
-    <p class="text-muted small mb-0">Tìm thấy <strong>@books.Count</strong> sách luyện thi và <strong>@docs.Count</strong> tài liệu PDF.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="h4 fw-bold mb-2">
+                <i class="bi bi-search text-primary me-2"></i>Kết quả tìm kiếm
+                @if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    <span>cho từ khóa "<span class="text-primary">@keyword</span>"</span>
+                }
+            </h1>
+            <p class="text-muted small mb-0">
+                Tìm thấy <strong>@books.Count</strong> sách luyện thi, <strong>@usedBooks.Count</strong> sách cũ pass rẻ và <strong>@docs.Count</strong> tài liệu PDF.
+            </p>
+        </div>
+
+        <form asp-controller="Home" asp-action="Search" method="get" class="d-flex gap-2" style="min-width: 260px;">
+            <input type="search"
+                   name="q"
+                   value="@keyword"
+                   class="form-control form-control-sm rounded-pill px-3"
+                   placeholder="Tìm sách toán, tài liệu lý..." />
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 text-nowrap fw-semibold">
+                <i class="bi bi-search me-1"></i>Tìm
+            </button>
+        </form>
+    </div>
 </div>
 
-<h2 class="h5 fw-bold mb-3"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Sách luyện thi (@books.Count)</h2>
-@if (books.Any())
+@foreach (var sec in sectionOrder)
 {
-    <div class="book-grid-5 mb-5">
-        @foreach (var book in books)
-        {
-            <div>
-                <partial name="_BookCard" model="book" />
+    if (sec.Key == "books")
+    {
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Sách luyện thi (@books.Count)
+                </h2>
+                @if (books.Any())
+                {
+                    <a asp-controller="Books" asp-action="Index" class="small fw-semibold text-decoration-none">Xem tất cả sách luyện thi &rarr;</a>
+                }
             </div>
-        }
-    </div>
-}
-else
-{
-    <div class="alert alert-light border mb-5">Không tìm thấy cuốn sách nào phù hợp với từ khóa của bạn.</div>
-}
-
-<h2 class="h5 fw-bold mb-3"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Tài liệu PDF (@docs.Count)</h2>
-@if (docs.Any())
-{
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-        @foreach (var doc in docs)
-        {
-            <div class="col">
-                <partial name="_DocumentCard" model="doc" />
+            @if (books.Any())
+            {
+                <div class="book-grid-5">
+                    @foreach (var book in books)
+                    {
+                        <div>
+                            <partial name="_BookCard" model="book" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light border mb-0">Không tìm thấy cuốn sách luyện thi nào phù hợp với từ khóa của bạn.</div>
+            }
+        </section>
+    }
+    else if (sec.Key == "used")
+    {
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-book-half text-success me-2"></i>Sách cũ Pass rẻ (@usedBooks.Count)
+                </h2>
+                @if (usedBooks.Any())
+                {
+                    <a asp-controller="UsedBooks" asp-action="Index" class="small fw-semibold text-decoration-none text-success">Xem kho sách cũ &rarr;</a>
+                }
             </div>
-        }
-    </div>
-}
-else
-{
-    <div class="alert alert-light border">Không tìm thấy tài liệu PDF nào phù hợp.</div>
+            @if (usedBooks.Any())
+            {
+                <div class="book-grid-5">
+                    @foreach (var item in usedBooks)
+                    {
+                        <div>
+                            <partial name="_UsedBookCard" model="item" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light border mb-0">Không tìm thấy cuốn sách cũ pass rẻ nào đang mở bán phù hợp với từ khóa của bạn.</div>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Tài liệu PDF (@docs.Count)
+                </h2>
+                @if (docs.Any())
+                {
+                    <a asp-controller="Documents" asp-action="Index" class="small fw-semibold text-decoration-none text-danger">Xem kho tài liệu PDF &rarr;</a>
+                }
+            </div>
+            @if (docs.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                    @foreach (var doc in docs)
+                    {
+                        <div class="col">
+                            <partial name="_DocumentCard" model="doc" />
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light border mb-0">Không tìm thấy tài liệu PDF nào phù hợp.</div>
+            }
+        </section>
+    }
 }

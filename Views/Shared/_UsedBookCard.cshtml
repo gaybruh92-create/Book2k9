@@ -1,0 +1,100 @@
+@model Bookstore2k9.Models.UsedBook
+@{
+    var savePercent = Model.OriginalPrice > Model.SalePrice && Model.OriginalPrice > 0
+        ? (int)Math.Round((Model.OriginalPrice - Model.SalePrice) / Model.OriginalPrice * 100)
+        : 0;
+    var extraCount = string.IsNullOrWhiteSpace(Model.ExtraImages)
+        ? 0
+        : Model.ExtraImages.Split(';', StringSplitOptions.RemoveEmptyEntries).Length;
+    var statusLabel = Model.IsSold ? "Đã bán" : (Model.IsReserved ? "Đang giữ 24h" : "Còn hàng");
+    var statusClass = Model.IsSold
+        ? "bg-secondary text-white"
+        : (Model.IsReserved ? "bg-warning text-dark" : "bg-success-subtle text-success");
+    var detailUrl = Url.Action("Details", "UsedBooks", new { id = Model.Id });
+    var coverImg = string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl;
+}
+
+<div class="book-card @(Model.IsSold ? "opacity-75" : "")" style="@(Model.IsSold ? "filter: grayscale(25%);" : "")">
+    <a asp-controller="UsedBooks" asp-action="Details" asp-route-id="@Model.Id" class="book-cover-wrap d-block">
+        <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder-book.svg" : Model.ImageUrl)"
+             alt="@Model.Title"
+             onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+
+        @if (Model.IsSold)
+        {
+            <span class="book-cover-badge book-badge-tl bg-secondary text-white">Đã bán</span>
+        }
+        else if (Model.IsReserved)
+        {
+            <span class="book-cover-badge book-badge-tl bg-warning text-dark">Đang giữ</span>
+        }
+        else
+        {
+            <span class="book-cover-badge book-badge-tl bg-success text-white">Còn hàng</span>
+        }
+
+        @if (extraCount > 0)
+        {
+            <span class="book-cover-badge book-badge-bl book-badge-extra">
+                +@extraCount ảnh
+            </span>
+        }
+
+        @if (savePercent > 0)
+        {
+            <span class="book-cover-badge book-badge-br book-badge-discount">-@savePercent%</span>
+        }
+    </a>
+
+    <div class="book-card-body">
+        <!-- 1. Một dòng tag nhỏ -->
+        <div class="book-meta-line">
+            @if (Model.Category != null)
+            {
+                <span class="badge bg-primary-subtle text-primary me-1">@Model.Category.Name</span>
+            }
+            <span class="text-muted">@Model.Condition</span>
+        </div>
+
+        <!-- 2. Tiêu đề sách tối đa 2 dòng -->
+        <h6 class="fw-bold book-title-clamp">
+            <a asp-controller="UsedBooks" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-dark">@Model.Title</a>
+        </h6>
+
+        <!-- 3. Giá pass & nút lưu sách quan tâm cùng hàng -->
+        <div class="d-flex align-items-center justify-content-between gap-1 mt-auto pt-1">
+            <div class="d-flex align-items-baseline gap-2 flex-wrap">
+                <span class="price-sale @(Model.IsSold ? "text-secondary" : "")">@Model.SalePrice.ToString("N0")đ</span>
+                @if (Model.OriginalPrice > Model.SalePrice)
+                {
+                    <span class="price-original">@Model.OriginalPrice.ToString("N0")đ</span>
+                }
+            </div>
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm rounded-circle p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0 js-save-book-btn"
+                    style="width: 26px; height: 26px; font-size: 12px;"
+                    title="Lưu sách quan tâm"
+                    data-item-type="used"
+                    data-item-key="used-@Model.Id"
+                    data-book-id="@Model.Id"
+                    data-book-title="@Model.Title"
+                    data-book-author="@Model.Condition"
+                    data-book-category="@(Model.Category?.Name ?? "")"
+                    data-book-price="@Model.SalePrice.ToString("N0")đ"
+                    data-book-original-price="@(Model.OriginalPrice > Model.SalePrice ? Model.OriginalPrice.ToString("N0") + "đ" : "")"
+                    data-book-image="@coverImg"
+                    data-book-url="@detailUrl"
+                    data-book-affiliate="@detailUrl"
+                    data-status-label="@statusLabel"
+                    data-status-class="@statusClass"
+                    data-is-unavailable="@((Model.IsSold || Model.IsReserved) ? "true" : "false")">
+                <i class="bi bi-bookmark-heart"></i>
+            </button>
+        </div>
+
+        <!-- 4. Một nút hành động gọn -->
+        <a asp-controller="UsedBooks" asp-action="Details" asp-route-id="@Model.Id" class="btn @(Model.IsSold ? "btn-outline-secondary" : "btn-primary") btn-sm w-100 rounded-pill fw-semibold">
+            Xem chi tiết
+        </a>
+    </div>
+</div>

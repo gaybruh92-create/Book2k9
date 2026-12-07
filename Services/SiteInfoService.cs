@@ -22,12 +22,13 @@ public class SiteInfoService
             {
                 SiteName = "Bookstore",
                 Tagline = "Tủ Sách Luyện Thi & Kho Tài Liệu THPT",
-                ContactTitle = "Liên hệ tư vấn 2k9",
-                Hotline = "0988.209.209",
-                ZaloUrl = "https://zalo.me/0988209209",
+                ContactTitle = "Liên hệ tư vấn THPT",
+                Hotline = "0981498710",
+                ZaloUrl = "https://zalo.me/0981498710",
+                ZaloQrImageUrl = "/images/zalo-qr.png",
                 FacebookUrl = "https://facebook.com/bookstore2k9",
                 FanpageUrl = "https://facebook.com/bookstore2k9",
-                Email = "hotro@bookstore2k9.vn",
+                Email = "hotro@bookstore.vn",
                 Address = "Hà Nội, Việt Nam"
             };
         }
@@ -38,9 +39,16 @@ public class SiteInfoService
             setting.SiteName = "Bookstore";
         }
 
-        if (string.IsNullOrWhiteSpace(setting.ContactTitle))
+        if (string.IsNullOrWhiteSpace(setting.ContactTitle) ||
+            setting.ContactTitle.Contains("2k9", StringComparison.OrdinalIgnoreCase))
         {
-            setting.ContactTitle = "Liên hệ tư vấn 2k9";
+            setting.ContactTitle = "Liên hệ tư vấn THPT";
+        }
+
+        if (string.IsNullOrWhiteSpace(setting.Email) ||
+            string.Equals(setting.Email.Trim(), "hotro@bookstore2k9.vn", StringComparison.OrdinalIgnoreCase))
+        {
+            setting.Email = "hotro@bookstore.vn";
         }
 
         if (string.IsNullOrWhiteSpace(setting.FacebookUrl))

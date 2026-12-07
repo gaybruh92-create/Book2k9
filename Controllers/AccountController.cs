@@ -17,6 +17,7 @@ public class AccountController : Controller
     private readonly AppDbContext _context;
     private readonly IConfiguration _configuration;
     private readonly StudentAuthService _studentAuth;
+    private readonly UsedBookReservationService _reservationService;
     private readonly IAntiforgery _antiforgery;
     private readonly PasswordHasher<StudentUser> _passwordHasher = new();
 
@@ -24,11 +25,13 @@ public class AccountController : Controller
         AppDbContext context,
         IConfiguration configuration,
         StudentAuthService studentAuth,
+        UsedBookReservationService reservationService,
         IAntiforgery antiforgery)
     {
         _context = context;
         _configuration = configuration;
         _studentAuth = studentAuth;
+        _reservationService = reservationService;
         _antiforgery = antiforgery;
     }
 
@@ -115,7 +118,7 @@ public class AccountController : Controller
         await _context.SaveChangesAsync();
 
         await SignInStudentAsync(user, isPersistent: true);
-        TempData["Success"] = $"Đăng ký thành công! Chào mừng {user.FullName} gia nhập cộng đồng 2k9.";
+        TempData["Success"] = $"Đăng ký thành công! Chào mừng {user.FullName} gia nhập cộng đồng Bookstore.";
         return RedirectToLocal(model.ReturnUrl);
     }
 
@@ -172,12 +175,12 @@ public class AccountController : Controller
 
         var providerId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
         var email = principal.FindFirstValue(ClaimTypes.Email)?.Trim().ToLowerInvariant();
-        var fullName = principal.FindFirstValue(ClaimTypes.Name) ?? email ?? "Học viên 2k9";
+        var fullName = principal.FindFirstValue(ClaimTypes.Name) ?? email ?? "Học viên THPT";
         var avatarUrl = principal.FindFirstValue("picture") ?? principal.FindFirstValue("urn:google:picture");
 
         if (string.IsNullOrEmpty(email))
         {
-            email = $"{provider.ToLowerInvariant()}_{providerId ?? Guid.NewGuid().ToString("n")}@bookstore2k9.local";
+            email = $"{provider.ToLowerInvariant()}_{providerId ?? Guid.NewGuid().ToString("n")}@bookstore.local";
         }
 
         var user = await FindOrCreateSocialStudentAsync(provider, providerId, email, fullName, avatarUrl);
@@ -326,33 +329,54 @@ public class AccountController : Controller
         var student = await _studentAuth.GetCurrentStudentAsync(HttpContext);
         if (student == null) return RedirectToAction(nameof(Login));
 
-        var savedBooks = await _context.SavedBooks
-            .AsNoTracking()
-            .Include(sb => sb.Book)
-            .ThenInclude(b => b!.Category)
-            .Where(sb => sb.StudentUserId == student.Id && sb.Book != null && sb.Book.IsActive)
-            .OrderByDescending(sb => sb.SavedAt)
-            .ToListAsync();
+        await _reservationService.ReleaseExpiredReservationsAsync();
+        var allItems = await _studentAuth.GetUnifiedWishlistItemsAsync(student.Id);
+        var vm = new StudentSavedBooksPageViewModel
+        {
+            Student = student,
+            BookItems = allItems.Where(i => i.ItemType == "book").ToList(),
+            UsedBookItems = allItems.Where(i => i.ItemType == "used").ToList()
+        };
 
         ViewBag.Student = student;
-        return View(savedBooks);
+        return View(vm);
     }
 
     [Authorize(AuthenticationSchemes = AuthSchemes.StudentCookie)]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RemoveSavedBook(int bookId)
+    public Task<IActionResult> RemoveSavedBook(int bookId) =>
+        RemoveSavedItem("book", bookId);
+
+    [Authorize(AuthenticationSchemes = AuthSchemes.StudentCookie)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveSavedItem(string itemType, int itemId)
     {
         var student = await _studentAuth.GetCurrentStudentAsync(HttpContext);
         if (student == null) return RedirectToAction(nameof(Login));
 
-        var item = await _context.SavedBooks
-            .FirstOrDefaultAsync(sb => sb.StudentUserId == student.Id && sb.BookId == bookId);
-        if (item != null)
+        if (string.Equals(itemType, "used", StringComparison.OrdinalIgnoreCase))
         {
-            _context.SavedBooks.Remove(item);
-            await _context.SaveChangesAsync();
-            TempData["Success"] = "Đã bỏ cuốn sách khỏi tủ sách đã lưu.";
+            var item = await _context.SavedUsedBooks
+                .FirstOrDefaultAsync(su => su.StudentUserId == student.Id && su.UsedBookId == itemId);
+            if (item != null)
+            {
+                _context.SavedUsedBooks.Remove(item);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Đã bỏ cuốn sách cũ khỏi tủ sách đã lưu.";
+            }
+        }
+        else
+        {
+            var item = await _context.SavedBooks
+                .FirstOrDefaultAsync(sb => sb.StudentUserId == student.Id && sb.BookId == itemId);
+            if (item != null)
+            {
+                _context.SavedBooks.Remove(item);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Đã bỏ cuốn sách khỏi tủ sách đã lưu.";
+            }
         }
 
         return RedirectToAction(nameof(SavedBooks));
@@ -365,18 +389,22 @@ public class AccountController : Controller
         var student = await _studentAuth.GetCurrentStudentAsync(HttpContext);
         if (student == null) return RedirectToAction(nameof(Login));
 
-        var reservedList = await _context.UsedBooks
-            .AsNoTracking()
-            .Include(u => u.Category)
-            .Where(u => u.IsReserved && !u.IsSold && u.ReservedBy != null &&
-                        (u.ReservedBy.Contains(student.FullName) ||
-                         u.ReservedBy.Contains(student.Email) ||
-                         (!string.IsNullOrEmpty(student.PhoneNumber) && u.ReservedBy.Contains(student.PhoneNumber))))
-            .OrderByDescending(u => u.ReservedAt)
-            .ToListAsync();
-
+        var reservations = await _reservationService.GetStudentReservationsAsync(student);
         ViewBag.Student = student;
-        return View(reservedList);
+        return View(reservations);
+    }
+
+    [Authorize(AuthenticationSchemes = AuthSchemes.StudentCookie)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelReservation(int id)
+    {
+        var student = await _studentAuth.GetCurrentStudentAsync(HttpContext);
+        if (student == null) return RedirectToAction(nameof(Login));
+
+        var result = await _reservationService.CancelReservationByStudentAsync(id, student);
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(MyReservations));
     }
 
     [HttpPost]
@@ -388,35 +416,80 @@ public class AccountController : Controller
             return Json(new { authenticated = false });
         }
 
-        var bookExists = await _context.Books.AnyAsync(b => b.Id == req.BookId && b.IsActive);
-        if (!bookExists)
-        {
-            return NotFound();
-        }
-
-        var existing = await _context.SavedBooks
-            .FirstOrDefaultAsync(sb => sb.StudentUserId == student.Id && sb.BookId == req.BookId);
-
+        var isUsed = string.Equals(req.ItemType, "used", StringComparison.OrdinalIgnoreCase);
+        var targetId = req.ItemId > 0 ? req.ItemId : req.BookId;
         bool isSaved;
-        if (existing != null)
+
+        if (isUsed)
         {
-            _context.SavedBooks.Remove(existing);
-            isSaved = false;
+            var usedExists = await _context.UsedBooks.AnyAsync(u => u.Id == targetId);
+            if (!usedExists)
+            {
+                return NotFound();
+            }
+
+            var existingUsed = await _context.SavedUsedBooks
+                .FirstOrDefaultAsync(su => su.StudentUserId == student.Id && su.UsedBookId == targetId);
+
+            if (existingUsed != null)
+            {
+                _context.SavedUsedBooks.Remove(existingUsed);
+                isSaved = false;
+            }
+            else
+            {
+                _context.SavedUsedBooks.Add(new SavedUsedBook
+                {
+                    StudentUserId = student.Id,
+                    UsedBookId = targetId,
+                    SavedAt = DateTime.Now
+                });
+                isSaved = true;
+            }
         }
         else
         {
-            _context.SavedBooks.Add(new SavedBook
+            var bookExists = await _context.Books.AnyAsync(b => b.Id == targetId && b.IsActive);
+            if (!bookExists)
             {
-                StudentUserId = student.Id,
-                BookId = req.BookId,
-                SavedAt = DateTime.Now
-            });
-            isSaved = true;
+                return NotFound();
+            }
+
+            var existing = await _context.SavedBooks
+                .FirstOrDefaultAsync(sb => sb.StudentUserId == student.Id && sb.BookId == targetId);
+
+            if (existing != null)
+            {
+                _context.SavedBooks.Remove(existing);
+                isSaved = false;
+            }
+            else
+            {
+                _context.SavedBooks.Add(new SavedBook
+                {
+                    StudentUserId = student.Id,
+                    BookId = targetId,
+                    SavedAt = DateTime.Now
+                });
+                isSaved = true;
+            }
         }
 
         await _context.SaveChangesAsync();
-        var items = await GetSavedItemsDtoAsync(student.Id);
-        return Json(new { authenticated = true, isSaved, count = items.Count, items });
+        await _reservationService.ReleaseExpiredReservationsAsync();
+
+        var items = await _studentAuth.GetUnifiedWishlistItemsAsync(student.Id);
+        var itemType = isUsed ? "used" : "book";
+        return Json(new
+        {
+            authenticated = true,
+            isSaved,
+            itemType,
+            itemKey = $"{itemType}-{targetId}",
+            count = items.Count,
+            items,
+            savedKeys = items.Select(i => i.ItemKey).ToList()
+        });
     }
 
     [HttpPost]
@@ -428,21 +501,21 @@ public class AccountController : Controller
             return Json(new { authenticated = false });
         }
 
-        var incomingIds = (req.BookIds ?? new List<int>()).Distinct().ToList();
-        if (incomingIds.Any())
+        var changed = false;
+        var incomingBookIds = (req.BookIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
+        if (incomingBookIds.Any())
         {
             var validBookIds = await _context.Books
-                .Where(b => b.IsActive && incomingIds.Contains(b.Id))
+                .Where(b => b.IsActive && incomingBookIds.Contains(b.Id))
                 .Select(b => b.Id)
                 .ToListAsync();
 
-            var alreadySaved = await _context.SavedBooks
+            var alreadySavedBooks = await _context.SavedBooks
                 .Where(sb => sb.StudentUserId == student.Id)
                 .Select(sb => sb.BookId)
                 .ToListAsync();
 
-            var toAdd = validBookIds.Except(alreadySaved).ToList();
-            foreach (var bid in toAdd)
+            foreach (var bid in validBookIds.Except(alreadySavedBooks))
             {
                 _context.SavedBooks.Add(new SavedBook
                 {
@@ -450,36 +523,51 @@ public class AccountController : Controller
                     BookId = bid,
                     SavedAt = DateTime.Now
                 });
-            }
-
-            if (toAdd.Any())
-            {
-                await _context.SaveChangesAsync();
+                changed = true;
             }
         }
 
-        var items = await GetSavedItemsDtoAsync(student.Id);
-        return Json(new { authenticated = true, count = items.Count, items });
-    }
+        var incomingUsedIds = (req.UsedBookIds ?? new List<int>()).Where(id => id > 0).Distinct().ToList();
+        if (incomingUsedIds.Any())
+        {
+            var validUsedIds = await _context.UsedBooks
+                .Where(u => incomingUsedIds.Contains(u.Id))
+                .Select(u => u.Id)
+                .ToListAsync();
 
-    private async Task<List<object>> GetSavedItemsDtoAsync(int studentId)
-    {
-        return await _context.SavedBooks
-            .AsNoTracking()
-            .Include(sb => sb.Book)
-            .Where(sb => sb.StudentUserId == studentId && sb.Book != null && sb.Book.IsActive)
-            .OrderByDescending(sb => sb.SavedAt)
-            .Select(sb => (object)new
+            var alreadySavedUsed = await _context.SavedUsedBooks
+                .Where(su => su.StudentUserId == student.Id)
+                .Select(su => su.UsedBookId)
+                .ToListAsync();
+
+            foreach (var uid in validUsedIds.Except(alreadySavedUsed))
             {
-                id = sb.BookId.ToString(),
-                title = sb.Book!.Title,
-                author = sb.Book.Author,
-                salePrice = sb.Book.SalePrice.ToString("N0") + "đ",
-                imageUrl = string.IsNullOrWhiteSpace(sb.Book.ImageUrl) ? "/images/placeholder-book.svg" : sb.Book.ImageUrl,
-                url = "/Books/Details/" + sb.BookId,
-                affiliateUrl = sb.Book.AffiliateUrl
-            })
-            .ToListAsync();
+                _context.SavedUsedBooks.Add(new SavedUsedBook
+                {
+                    StudentUserId = student.Id,
+                    UsedBookId = uid,
+                    SavedAt = DateTime.Now
+                });
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        await _reservationService.ReleaseExpiredReservationsAsync();
+        var items = await _studentAuth.GetUnifiedWishlistItemsAsync(student.Id);
+        return Json(new
+        {
+            authenticated = true,
+            count = items.Count,
+            items,
+            savedKeys = items.Select(i => i.ItemKey).ToList(),
+            savedBookIds = items.Where(i => i.ItemType == "book").Select(i => i.Id).ToList(),
+            savedUsedBookIds = items.Where(i => i.ItemType == "used").Select(i => i.Id).ToList()
+        });
     }
 
     private async Task SignInStudentAsync(StudentUser user, bool isPersistent)

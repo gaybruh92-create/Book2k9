@@ -1,41 +1,133 @@
-@model IEnumerable<Bookstore2k9.Models.UsedBook>
+@using Bookstore2k9.Models
+@model IEnumerable<UsedBookReservation>
 @{
-    ViewData["Title"] = "Sách cũ đang đặt giữ";
-    var student = ViewBag.Student as Bookstore2k9.Models.StudentUser;
+    ViewData["Title"] = "Lịch sử đặt giữ sách cũ";
+    var student = ViewBag.Student as StudentUser;
+    var list = Model.ToList();
+    var now = DateTime.Now;
 }
 
 <div class="bg-white rounded-4 border p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div>
         <h1 class="h3 fw-bold mb-1">
-            <i class="bi bi-clock-history text-warning me-2"></i>Sách Cũ Đang Đặt Giữ 24h
+            <i class="bi bi-clock-history text-warning me-2"></i>Lịch Sử Đặt Giữ Sách Cũ 24h
         </h1>
-        <p class="text-muted small mb-0">Danh sách sách cũ đã được đặt giữ khớp với tài khoản <strong>@student?.FullName</strong></p>
+        <p class="text-muted small mb-0">
+            Theo dõi toàn bộ lượt đặt giữ 24h và trạng thái đơn của tài khoản <strong>@(student?.FullName ?? "Bạn")</strong>.
+        </p>
     </div>
     <a asp-controller="UsedBooks" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-semibold">
         Xem kho sách cũ
     </a>
 </div>
 
-@if (Model.Any())
+@if (TempData["Success"] != null)
 {
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        @foreach (var ub in Model)
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (list.Any())
+{
+    <div class="row row-cols-1 row-cols-lg-2 g-4">
+        @foreach (var res in list)
         {
+            var ub = res.UsedBook;
+            var remaining = res.ExpiresAt - now;
+            var isActive = res.Status == ReservationStatus.Active;
+            var badgeClass = res.Status switch
+            {
+                ReservationStatus.Active => "bg-warning text-dark",
+                ReservationStatus.Completed => "bg-success text-white",
+                ReservationStatus.Cancelled => "bg-secondary-subtle text-secondary border",
+                _ => "bg-light text-muted border"
+            };
+            var statusText = res.Status switch
+            {
+                ReservationStatus.Active => "Đang giữ 24h",
+                ReservationStatus.Completed => "Đã bán",
+                ReservationStatus.Cancelled => "Đã hủy",
+                _ => "Hết hạn"
+            };
+
             <div class="col">
-                <div class="bg-white rounded-4 border p-3 shadow-sm d-flex gap-3 align-items-center">
-                    <img src="@ub.ImageUrl" alt="@ub.Title" class="rounded-3 border" style="width: 84px; height: 110px; object-fit: cover;" />
-                    <div class="flex-grow-1">
-                        <div class="d-flex gap-2 mb-1">
-                            <span class="badge bg-primary-subtle text-primary">@ub.Category?.Name</span>
-                            <span class="badge bg-warning text-dark">Đang giữ 24h</span>
+                <div class="bg-white rounded-4 border p-3 shadow-sm d-flex gap-3 align-items-start h-100">
+                    <img src="@(string.IsNullOrWhiteSpace(ub?.ImageUrl) ? "/images/placeholder-book.svg" : ub!.ImageUrl)"
+                         alt="@(ub?.Title ?? "Sách cũ")"
+                         class="rounded-3 border flex-shrink-0"
+                         style="width: 84px; height: 112px; object-fit: cover;"
+                         onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+
+                    <div class="flex-grow-1 min-w-0 d-flex flex-column h-100">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            @if (ub?.Category != null)
+                            {
+                                <span class="badge bg-primary-subtle text-primary">@ub.Category.Name</span>
+                            }
+                            <span class="badge @badgeClass">@statusText</span>
                         </div>
-                        <h6 class="fw-bold mb-1">@ub.Title</h6>
-                        <div class="small text-muted mb-1">Thông tin giữ: <strong>@ub.ReservedBy</strong></div>
-                        <div class="d-flex align-items-center justify-content-between mt-2">
-                            <span class="fw-bold text-success">@ub.SalePrice.ToString("N0")đ</span>
-                            <div class="d-flex gap-2">
-                                <a asp-controller="UsedBooks" asp-action="Details" asp-route-id="@ub.Id" class="btn btn-outline-primary btn-sm rounded-pill">Chi tiết</a>
-                                <a href="@ub.ContactLink" target="_blank" rel="noopener" class="btn btn-accent btn-sm rounded-pill">Nhắn Zalo chốt</a>
+
+                        <h6 class="fw-bold mb-1 text-truncate" title="@(ub?.Title ?? "")">
+                            @(ub?.Title ?? "Cuốn sách cũ đã được gỡ")
+                        </h6>
+
+                        <div class="small text-muted mb-1">
+                            Người đặt: <strong>@res.CustomerName</strong> &bull; @res.CustomerContact
+                        </div>
+
+                        <div class="small text-muted mb-2">
+                            <div>Đặt lúc: <strong>@res.ReservedAt.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                            @if (isActive && remaining > TimeSpan.Zero)
+                            {
+                                var hoursLeft = Math.Max(0, (int)Math.Floor(remaining.TotalHours));
+                                var minsLeft = Math.Max(0, remaining.Minutes);
+                                <div class="text-warning-emphasis fw-semibold">
+                                    Hạn giữ: @res.ExpiresAt.ToString("dd/MM/yyyy HH:mm") (còn @hoursLeft giờ @minsLeft phút)
+                                </div>
+                            }
+                            else if (res.EndedAt.HasValue)
+                            {
+                                <div>Kết thúc: @res.EndedAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                            }
+                            else
+                            {
+                                <div>Hạn 24h: @res.ExpiresAt.ToString("dd/MM/yyyy HH:mm")</div>
+                            }
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-auto pt-1">
+                            <span class="fw-bold text-success">@((ub?.SalePrice ?? 0m).ToString("N0"))đ</span>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                @if (ub != null)
+                                {
+                                    <a asp-controller="UsedBooks" asp-action="Details" asp-route-id="@ub.Id" class="btn btn-outline-primary btn-sm rounded-pill">
+                                        Chi tiết
+                                    </a>
+                                    @if (isActive)
+                                    {
+                                        <a href="@ub.ContactLink" target="_blank" rel="noopener" class="btn btn-accent btn-sm rounded-pill">
+                                            Nhắn Zalo chốt
+                                        </a>
+                                    }
+                                }
+                                @if (isActive)
+                                {
+                                    <form asp-controller="Account" asp-action="CancelReservation" asp-route-id="@res.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill" onclick="return confirm('Hủy giữ chỗ cuốn sách này để mở bán lại?');">
+                                            Hủy giữ chỗ
+                                        </button>
+                                    </form>
+                                }
                             </div>
                         </div>
                     </div>
@@ -49,7 +141,7 @@ else
     <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
         <i class="bi bi-recycle fs-1 text-muted d-block mb-3"></i>
         <h5 class="fw-bold">Bạn chưa đặt giữ cuốn sách cũ nào</h5>
-        <p class="text-muted small mb-3">Ghé kho sách cũ để săn các đầu sách luyện thi còn mới với giá tiết kiệm đến 60% nhé.</p>
+        <p class="text-muted small mb-3">Ghé kho sách cũ để săn các đầu sách luyện thi còn mới với giá tiết kiệm và giữ chỗ 24h nhé.</p>
         <a asp-controller="UsedBooks" asp-action="Index" class="btn btn-primary rounded-pill px-4">Xem sách cũ Pass rẻ</a>
     </div>
 }

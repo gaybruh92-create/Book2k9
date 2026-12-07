@@ -252,6 +252,33 @@ namespace Bookstore2k9.Migrations
                     b.ToTable("SavedBooks");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.SavedUsedBook", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedBookId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsedBookId");
+
+                    b.HasIndex("StudentUserId", "UsedBookId")
+                        .IsUnique();
+
+                    b.ToTable("SavedUsedBooks");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.SiteSetting", b =>
                 {
                     b.Property<int>("Id")
@@ -472,6 +499,55 @@ namespace Bookstore2k9.Migrations
                     b.ToTable("UsedBooks");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.UsedBookReservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CustomerContact")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(70)
+                        .HasColumnType("nvarchar(70)");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ReservedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("StudentUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedBookId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "ExpiresAt");
+
+                    b.HasIndex("StudentUserId", "ReservedAt");
+
+                    b.HasIndex("UsedBookId", "Status");
+
+                    b.ToTable("UsedBookReservations");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.Book", b =>
                 {
                     b.HasOne("Bookstore2k9.Models.Category", "Category")
@@ -531,6 +607,25 @@ namespace Bookstore2k9.Migrations
                     b.Navigation("StudentUser");
                 });
 
+            modelBuilder.Entity("Bookstore2k9.Models.SavedUsedBook", b =>
+                {
+                    b.HasOne("Bookstore2k9.Models.StudentUser", "StudentUser")
+                        .WithMany("SavedUsedBooks")
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookstore2k9.Models.UsedBook", "UsedBook")
+                        .WithMany()
+                        .HasForeignKey("UsedBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentUser");
+
+                    b.Navigation("UsedBook");
+                });
+
             modelBuilder.Entity("Bookstore2k9.Models.UsedBook", b =>
                 {
                     b.HasOne("Bookstore2k9.Models.Category", "Category")
@@ -547,6 +642,24 @@ namespace Bookstore2k9.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("RelatedBook");
+                });
+
+            modelBuilder.Entity("Bookstore2k9.Models.UsedBookReservation", b =>
+                {
+                    b.HasOne("Bookstore2k9.Models.StudentUser", "StudentUser")
+                        .WithMany("Reservations")
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Bookstore2k9.Models.UsedBook", "UsedBook")
+                        .WithMany("Reservations")
+                        .HasForeignKey("UsedBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentUser");
+
+                    b.Navigation("UsedBook");
                 });
 
             modelBuilder.Entity("Bookstore2k9.Models.Book", b =>
@@ -567,7 +680,16 @@ namespace Bookstore2k9.Migrations
 
             modelBuilder.Entity("Bookstore2k9.Models.StudentUser", b =>
                 {
+                    b.Navigation("Reservations");
+
                     b.Navigation("SavedBooks");
+
+                    b.Navigation("SavedUsedBooks");
+                });
+
+            modelBuilder.Entity("Bookstore2k9.Models.UsedBook", b =>
+                {
+                    b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618
         }

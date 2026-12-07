@@ -66,9 +66,42 @@ public class StudentAuthPageViewModel
 public class SavedBookToggleRequest
 {
     public int BookId { get; set; }
+    public int ItemId { get; set; }
+    public string ItemType { get; set; } = "book";
 }
 
 public class SyncSavedBooksRequest
 {
     public List<int> BookIds { get; set; } = new();
+    public List<int> UsedBookIds { get; set; } = new();
+}
+
+/// <summary>
+/// Mục sách quan tâm hợp nhất cho cả Sách luyện thi và Sách cũ Pass rẻ.
+/// </summary>
+public class WishlistItemDto
+{
+    public string ItemKey { get; set; } = string.Empty;
+    public string ItemType { get; set; } = "book";
+    public string Id { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Subtitle { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public string SalePrice { get; set; } = string.Empty;
+    public string? OriginalPrice { get; set; }
+    public string ImageUrl { get; set; } = "/images/placeholder-book.svg";
+    public string Url { get; set; } = string.Empty;
+    public string AffiliateUrl { get; set; } = string.Empty;
+    public string StatusLabel { get; set; } = string.Empty;
+    public string StatusBadgeClass { get; set; } = string.Empty;
+    public bool IsUnavailable { get; set; }
+    public DateTime SavedAt { get; set; }
+}
+
+public class StudentSavedBooksPageViewModel
+{
+    public StudentUser Student { get; set; } = new();
+    public List<WishlistItemDto> BookItems { get; set; } = new();
+    public List<WishlistItemDto> UsedBookItems { get; set; } = new();
+    public int TotalCount => BookItems.Count + UsedBookItems.Count;
 }

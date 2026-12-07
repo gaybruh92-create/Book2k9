@@ -1,19 +1,26 @@
-@model IEnumerable<Bookstore2k9.Models.SavedBook>
+@model Bookstore2k9.Models.ViewModels.StudentSavedBooksPageViewModel
 @{
     ViewData["Title"] = "Tủ sách đã lưu";
-    var student = ViewBag.Student as Bookstore2k9.Models.StudentUser;
+    var student = Model.Student;
 }
 
 <div class="bg-white rounded-4 border p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div>
         <h1 class="h3 fw-bold mb-1">
-            <i class="bi bi-bookmark-heart-fill text-danger me-2"></i>Tủ Sách Đã Lưu Của @(student?.FullName ?? "Bạn")
+            <i class="bi bi-bookmark-heart-fill text-danger me-2"></i>Tủ Sách Đã Lưu Của @student.FullName
         </h1>
-        <p class="text-muted small mb-0">Các cuốn sách luyện thi bạn đã lưu vào tài khoản để cân nhắc và đặt mua trên Shopee</p>
+        <p class="text-muted small mb-0">
+            Đồng bộ trọn bộ <strong>@Model.BookItems.Count</strong> sách luyện thi và <strong>@Model.UsedBookItems.Count</strong> sách cũ pass rẻ vào tài khoản học viên.
+        </p>
     </div>
-    <a asp-controller="Books" asp-action="Index" class="btn btn-primary rounded-pill px-4 btn-sm fw-semibold">
-        <i class="bi bi-plus-lg me-1"></i>Khám phá thêm sách
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Books" asp-action="Index" class="btn btn-primary rounded-pill px-3 btn-sm fw-semibold">
+            <i class="bi bi-plus-lg me-1"></i>Thêm sách luyện thi
+        </a>
+        <a asp-controller="UsedBooks" asp-action="Index" class="btn btn-outline-success rounded-pill px-3 btn-sm fw-semibold">
+            <i class="bi bi-recycle me-1"></i>Thêm sách cũ
+        </a>
+    </div>
 </div>
 
 @if (TempData["Success"] != null)
@@ -23,55 +30,112 @@
     </div>
 }
 
-@if (Model.Any())
+@if (Model.TotalCount > 0)
 {
-    <div class="book-grid-5">
-        @foreach (var item in Model)
-        {
-            var book = item.Book!;
-            <div>
-                <div class="book-card">
-                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="book-cover-wrap d-block">
-                        <img src="@(string.IsNullOrWhiteSpace(book.ImageUrl) ? "/images/placeholder-book.svg" : book.ImageUrl)"
-                             alt="@book.Title"
-                             onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
-                    </a>
-                    <div class="book-card-body">
-                        <div class="book-meta-line d-flex justify-content-between align-items-center">
-                            <span class="badge bg-primary-subtle text-primary">@book.Category?.Name</span>
-                            <small class="text-muted">Lưu @item.SavedAt.ToString("dd/MM")</small>
-                        </div>
-                        <h6 class="fw-bold book-title-clamp">
-                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="text-decoration-none text-dark">@book.Title</a>
-                        </h6>
-                        <div class="d-flex align-items-baseline gap-2 mt-auto pt-1">
-                            <span class="price-sale">@book.SalePrice.ToString("N0")đ</span>
-                            @if (book.OriginalPrice > book.SalePrice)
-                            {
-                                <span class="price-original">@book.OriginalPrice.ToString("N0")đ</span>
-                            }
-                        </div>
-                        <div class="d-flex gap-1">
-                            <a href="@book.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent btn-sm rounded-pill flex-fill">Mua ngay</a>
-                            <form asp-action="RemoveSavedBook" method="post">
-                                <input type="hidden" name="bookId" value="@book.Id" />
-                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Bỏ lưu" style="width: 31px; height: 31px; padding: 0;">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+    @if (Model.BookItems.Any())
+    {
+        <section class="mb-5">
+            <h2 class="h5 fw-bold mb-3">
+                <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Sách luyện thi đã lưu (@Model.BookItems.Count)
+            </h2>
+            <div class="book-grid-5">
+                @foreach (var item in Model.BookItems)
+                {
+                    <div class="book-card">
+                        <a href="@item.Url" class="book-cover-wrap d-block">
+                            <img src="@item.ImageUrl"
+                                 alt="@item.Title"
+                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                        </a>
+                        <div class="book-card-body">
+                            <div class="book-meta-line d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary-subtle text-primary">@(string.IsNullOrEmpty(item.Category) ? "Sách luyện thi" : item.Category)</span>
+                                <small class="text-muted">Lưu @item.SavedAt.ToString("dd/MM")</small>
+                            </div>
+                            <h6 class="fw-bold book-title-clamp">
+                                <a href="@item.Url" class="text-decoration-none text-dark">@item.Title</a>
+                            </h6>
+                            <div class="d-flex align-items-baseline gap-2 mt-auto pt-1">
+                                <span class="price-sale">@item.SalePrice</span>
+                                @if (!string.IsNullOrEmpty(item.OriginalPrice))
+                                {
+                                    <span class="price-original">@item.OriginalPrice</span>
+                                }
+                            </div>
+                            <div class="d-flex gap-1">
+                                <a href="@item.AffiliateUrl" target="_blank" rel="noopener" class="btn btn-accent btn-sm rounded-pill flex-fill">Mua ngay</a>
+                                <form asp-action="RemoveSavedItem" method="post">
+                                    <input type="hidden" name="itemType" value="book" />
+                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Bỏ lưu" style="width: 31px; height: 31px; padding: 0;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
             </div>
-        }
-    </div>
+        </section>
+    }
+
+    @if (Model.UsedBookItems.Any())
+    {
+        <section>
+            <h2 class="h5 fw-bold mb-3">
+                <i class="bi bi-book-half text-success me-2"></i>Sách cũ Pass rẻ đã lưu (@Model.UsedBookItems.Count)
+            </h2>
+            <div class="book-grid-5">
+                @foreach (var item in Model.UsedBookItems)
+                {
+                    <div class="book-card">
+                        <a href="@item.Url" class="book-cover-wrap d-block">
+                            <img src="@item.ImageUrl"
+                                 alt="@item.Title"
+                                 onerror="this.onerror=null;this.src='/images/placeholder-book.svg';" />
+                            <span class="book-cover-badge book-badge-tl @item.StatusBadgeClass">@item.StatusLabel</span>
+                        </a>
+                        <div class="book-card-body">
+                            <div class="book-meta-line d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success-subtle text-success">@(string.IsNullOrEmpty(item.Category) ? "Sách cũ" : item.Category)</span>
+                                <small class="text-muted">Lưu @item.SavedAt.ToString("dd/MM")</small>
+                            </div>
+                            <h6 class="fw-bold book-title-clamp">
+                                <a href="@item.Url" class="text-decoration-none text-dark">@item.Title</a>
+                            </h6>
+                            <div class="d-flex align-items-baseline gap-2 mt-auto pt-1">
+                                <span class="price-sale">@item.SalePrice</span>
+                                @if (!string.IsNullOrEmpty(item.OriginalPrice))
+                                {
+                                    <span class="price-original">@item.OriginalPrice</span>
+                                }
+                            </div>
+                            <div class="d-flex gap-1">
+                                <a href="@item.Url" class="btn btn-primary btn-sm rounded-pill flex-fill">Xem &amp; Chốt đơn</a>
+                                <form asp-action="RemoveSavedItem" method="post">
+                                    <input type="hidden" name="itemType" value="used" />
+                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Bỏ lưu" style="width: 31px; height: 31px; padding: 0;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
 }
 else
 {
     <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
         <i class="bi bi-bookmark-heart fs-1 text-muted d-block mb-3"></i>
         <h5 class="fw-bold">Tủ sách đã lưu đang trống</h5>
-        <p class="text-muted small mb-3">Hãy bấm biểu tượng trái tim hoặc nút "Lưu sách quan tâm" khi xem sách để lưu vào tài khoản nhé.</p>
-        <a asp-controller="Books" asp-action="Index" class="btn btn-primary rounded-pill px-4">Xem tủ sách luyện thi</a>
+        <p class="text-muted small mb-3">Hãy bấm nút "Lưu sách quan tâm" khi xem sách luyện thi hoặc sách cũ để đồng bộ vào tài khoản nhé.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary rounded-pill px-4">Xem tủ sách luyện thi</a>
+            <a asp-controller="UsedBooks" asp-action="Index" class="btn btn-outline-success rounded-pill px-4">Xem sách cũ pass rẻ</a>
+        </div>
     </div>
 }

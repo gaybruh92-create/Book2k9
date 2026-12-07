@@ -230,10 +230,14 @@
                 <button type="button"
                         class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold text-nowrap js-save-book-btn"
                         style="font-size: 0.9rem;"
+                        data-item-type="book"
+                        data-item-key="book-@book.Id"
                         data-book-id="@book.Id"
                         data-book-title="@book.Title"
                         data-book-author="@book.Author"
+                        data-book-category="@(book.Category?.Name ?? "")"
                         data-book-price="@book.SalePrice.ToString("N0")đ"
+                        data-book-original-price="@(book.OriginalPrice > book.SalePrice ? book.OriginalPrice.ToString("N0") + "đ" : "")"
                         data-book-image="@mainCoverUrl"
                         data-book-url="@Url.Action("Details", "Books", new { id = book.Id })"
                         data-book-affiliate="@book.AffiliateUrl"
@@ -274,7 +278,7 @@
                 </h6>
                 <p class="mb-0 text-dark small lh-base">
                     @(string.IsNullOrWhiteSpace(book.TargetAudience)
-                        ? $"Bạn là học sinh 2k9 đang hướng tới mục tiêu {book.TargetLevel} và cần tài liệu bám sát chương trình GDPT 2018."
+                        ? $"Bạn là học sinh THPT đang hướng tới mục tiêu {book.TargetLevel} và cần tài liệu bám sát chương trình GDPT 2018."
                         : book.TargetAudience)
                 </p>
             </div>

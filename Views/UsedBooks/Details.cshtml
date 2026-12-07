@@ -1,7 +1,24 @@
 @inject Bookstore2k9.Services.StudentAuthService StudentAuth
+@inject Bookstore2k9.Services.SiteInfoService SiteInfo
 @model Bookstore2k9.Models.UsedBook
 @{
     var currentStudent = await StudentAuth.GetCurrentStudentAsync(Context);
+    var siteSetting = await SiteInfo.GetSettingsAsync();
+    var zaloPhoneDigits = new string((siteSetting.Hotline ?? string.Empty).Where(char.IsDigit).ToArray());
+    var zaloPhone = string.IsNullOrWhiteSpace(zaloPhoneDigits) || zaloPhoneDigits.Contains("0988209209")
+        ? "0981498710"
+        : zaloPhoneDigits;
+    var ownerZaloUrl = !string.IsNullOrWhiteSpace(siteSetting.ZaloUrl) && !siteSetting.ZaloUrl.Contains("0988209209")
+        ? siteSetting.ZaloUrl
+        : $"https://zalo.me/{zaloPhone}";
+    var zaloQrUrl = !string.IsNullOrWhiteSpace(siteSetting.ZaloQrImageUrl)
+        ? siteSetting.ZaloQrImageUrl
+        : "/images/zalo-qr.png";
+    var usedStatusLabel = Model.IsSold ? "Đã bán" : (Model.IsReserved ? "Đang giữ 24h" : "Còn hàng");
+    var usedStatusClass = Model.IsSold
+        ? "bg-secondary text-white"
+        : (Model.IsReserved ? "bg-warning text-dark" : "bg-success-subtle text-success");
+    var usedDetailUrl = Url.Action("Details", "UsedBooks", new { id = Model.Id });
     ViewData["Title"] = Model.Title;
     var savePercent = Model.OriginalPrice > Model.SalePrice && Model.OriginalPrice > 0
         ? (int)Math.Round((Model.OriginalPrice - Model.SalePrice) / Model.OriginalPrice * 100)
@@ -181,33 +198,97 @@
             <!-- Hành động -->
             @if (!Model.IsSold && !Model.IsReserved)
             {
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="@Model.ContactLink" target="_blank" rel="noopener" class="btn btn-accent btn-lg rounded-pill px-4 shadow-sm">
-                        <i class="bi bi-chat-dots-fill me-2"></i>Nhắn Zalo / FB chốt đơn ngay
-                    </a>
-                    <button type="button" class="btn btn-outline-primary btn-lg rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#reserveBookModal">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button"
+                            class="btn btn-accent rounded-pill px-4 py-2 fw-semibold shadow-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#zaloQrModal">
+                        <i class="bi bi-qr-code-scan me-2"></i>Nhắn Zalo chốt đơn ngay
+                    </button>
+                    <button type="button"
+                            class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold"
+                            data-bs-toggle="modal"
+                            data-bs-target="#reserveBookModal">
                         <i class="bi bi-bookmark-check-fill me-2"></i>Đặt giữ sách 24h
+                    </button>
+                    <button type="button"
+                            class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold js-save-book-btn"
+                            data-label-mode="full"
+                            data-item-type="used"
+                            data-item-key="used-@Model.Id"
+                            data-book-id="@Model.Id"
+                            data-book-title="@Model.Title"
+                            data-book-author="@Model.Condition"
+                            data-book-category="@(Model.Category?.Name ?? "")"
+                            data-book-price="@Model.SalePrice.ToString("N0")đ"
+                            data-book-original-price="@(Model.OriginalPrice > Model.SalePrice ? Model.OriginalPrice.ToString("N0") + "đ" : "")"
+                            data-book-image="@mainImg"
+                            data-book-url="@usedDetailUrl"
+                            data-book-affiliate="@usedDetailUrl"
+                            data-status-label="@usedStatusLabel"
+                            data-status-class="@usedStatusClass"
+                            data-is-unavailable="false">
+                        <i class="bi bi-bookmark-heart me-1"></i><span>Lưu sách quan tâm</span>
                     </button>
                 </div>
             }
             else if (Model.IsReserved && !Model.IsSold)
             {
-                <div class="alert alert-warning rounded-4 border-warning-subtle mb-0">
+                <div class="alert alert-warning rounded-4 border-warning-subtle mb-3">
                     <i class="bi bi-clock-history me-2"></i>
                     <strong>Cuốn sách này đang được giữ tạm thời 24h</strong>
                     @if (Model.ReservedAt.HasValue)
                     {
-                        <span>(từ @Model.ReservedAt.Value.ToString("dd/MM/yyyy HH:mm")).</span>
+                        var expiresAt = Model.ReservedAt.Value.AddHours(24);
+                        <span>(từ @Model.ReservedAt.Value.ToString("dd/MM/yyyy HH:mm") đến @expiresAt.ToString("dd/MM/yyyy HH:mm")).</span>
                     }
                     Bạn có thể cân nhắc mua bản mới nguyên seal bên dưới nếu cần ôn ngay!
                 </div>
+                <button type="button"
+                        class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold js-save-book-btn"
+                        data-label-mode="full"
+                        data-item-type="used"
+                        data-item-key="used-@Model.Id"
+                        data-book-id="@Model.Id"
+                        data-book-title="@Model.Title"
+                        data-book-author="@Model.Condition"
+                        data-book-category="@(Model.Category?.Name ?? "")"
+                        data-book-price="@Model.SalePrice.ToString("N0")đ"
+                        data-book-original-price="@(Model.OriginalPrice > Model.SalePrice ? Model.OriginalPrice.ToString("N0") + "đ" : "")"
+                        data-book-image="@mainImg"
+                        data-book-url="@usedDetailUrl"
+                        data-book-affiliate="@usedDetailUrl"
+                        data-status-label="@usedStatusLabel"
+                        data-status-class="@usedStatusClass"
+                        data-is-unavailable="true">
+                    <i class="bi bi-bookmark-heart me-1"></i><span>Lưu sách quan tâm</span>
+                </button>
             }
             else
             {
-                <div class="alert alert-secondary rounded-4 mb-0">
+                <div class="alert alert-secondary rounded-4 mb-3">
                     <i class="bi bi-bag-check-fill me-2"></i>
                     <strong>Sách cũ này đã được bán.</strong> Bạn có thể tham khảo mua bản mới nguyên seal bên dưới hoặc xem các cuốn sách cũ khác.
                 </div>
+                <button type="button"
+                        class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold js-save-book-btn"
+                        data-label-mode="full"
+                        data-item-type="used"
+                        data-item-key="used-@Model.Id"
+                        data-book-id="@Model.Id"
+                        data-book-title="@Model.Title"
+                        data-book-author="@Model.Condition"
+                        data-book-category="@(Model.Category?.Name ?? "")"
+                        data-book-price="@Model.SalePrice.ToString("N0")đ"
+                        data-book-original-price="@(Model.OriginalPrice > Model.SalePrice ? Model.OriginalPrice.ToString("N0") + "đ" : "")"
+                        data-book-image="@mainImg"
+                        data-book-url="@usedDetailUrl"
+                        data-book-affiliate="@usedDetailUrl"
+                        data-status-label="@usedStatusLabel"
+                        data-status-class="@usedStatusClass"
+                        data-is-unavailable="true">
+                    <i class="bi bi-bookmark-heart me-1"></i><span>Lưu sách quan tâm</span>
+                </button>
             }
         </div>
     </div>
@@ -248,6 +329,64 @@
     </div>
 }
 
+<!-- Modal Quét mã QR Zalo chốt đơn -->
+<div class="modal fade" id="zaloQrModal" tabindex="-1" aria-labelledby="zaloQrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header border-bottom bg-light py-3 px-4">
+                <h5 class="modal-title fw-bold mb-0" id="zaloQrModalLabel">
+                    <i class="bi bi-qr-code-scan text-primary me-2"></i>Nhắn Zalo chốt đơn ngay
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="small text-muted mb-3">
+                    Quét mã QR bên dưới để kết bạn Zalo và chốt đơn cuốn
+                    <strong class="text-dark">@Model.Title</strong>
+                    (<strong class="text-success">@Model.SalePrice.ToString("N0")đ</strong>).
+                </div>
+
+                <div class="bg-white border rounded-4 p-3 d-inline-block shadow-sm mb-3">
+                    <img src="@zaloQrUrl"
+                         alt="Mã QR Zalo Trần Đức Anh - @zaloPhone"
+                         class="img-fluid rounded-3"
+                         style="max-width: 240px; max-height: 240px; object-fit: contain;"
+                         onerror="this.onerror=null;this.src='/images/zalo-qr.png';" />
+                </div>
+
+                <div class="fw-bold fs-5 text-dark mb-1">Trần Đức Anh</div>
+
+                <div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-2 bg-light border rounded-pill px-3 py-2 my-2">
+                    <span class="small text-muted">SĐT Zalo:</span>
+                    <strong class="text-primary fs-6" id="zaloShopPhone">@zaloPhone</strong>
+                    <button type="button"
+                            id="copyZaloPhoneBtn"
+                            class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+                            onclick="copyZaloPhoneNumber('@zaloPhone', this)">
+                        <i class="bi bi-clipboard me-1"></i>Sao chép SĐT
+                    </button>
+                </div>
+
+                <div id="zaloCopyFeedback" class="small text-success fw-semibold d-none mb-2">
+                    <i class="bi bi-check-circle-fill me-1"></i>Đã sao chép số điện thoại @zaloPhone!
+                </div>
+
+                <div class="d-grid gap-2 mt-3">
+                    <a href="@ownerZaloUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-primary rounded-pill py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-chat-dots-fill me-2"></i>Mở trang Zalo cá nhân (@ownerZaloUrl)
+                    </a>
+                    <button type="button" class="btn btn-light border rounded-pill py-2" data-bs-dismiss="modal">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Đặt giữ sách 24h -->
 <div class="modal fade" id="reserveBookModal" tabindex="-1" aria-labelledby="reserveBookModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -278,7 +417,7 @@
                     }
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Họ và tên của bạn <span class="text-danger">*</span></label>
-                        <input type="text" name="customerName" value="@(currentStudent?.FullName ?? "")" class="form-control" required maxlength="70" placeholder="VD: Nguyễn Minh Anh (2k9)" />
+                        <input type="text" name="customerName" value="@(currentStudent?.FullName ?? "")" class="form-control" required maxlength="70" placeholder="VD: Nguyễn Minh Anh" />
                     </div>
                     <div class="mb-2">
                         <label class="form-label small fw-semibold">Số điện thoại / Zalo liên hệ <span class="text-danger">*</span></label>
@@ -307,6 +446,43 @@
             });
             btn.classList.remove('border-secondary-subtle');
             btn.classList.add('border-primary', 'border-2');
+        }
+
+        function fallbackCopyZaloText(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) { }
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+        }
+
+        function copyZaloPhoneNumber(phone, btn) {
+            const feedback = document.getElementById('zaloCopyFeedback');
+            const applyCopiedState = function () {
+                if (feedback) feedback.classList.remove('d-none');
+                if (btn) {
+                    btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Đã sao chép';
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('btn-success', 'text-white');
+                    window.setTimeout(function () {
+                        btn.innerHTML = '<i class="bi bi-clipboard me-1"></i>Sao chép SĐT';
+                        btn.classList.remove('btn-success', 'text-white');
+                        btn.classList.add('btn-outline-primary');
+                    }, 2200);
+                }
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(phone)
+                    .then(applyCopiedState)
+                    .catch(function () { fallbackCopyZaloText(phone, applyCopiedState); });
+            } else {
+                fallbackCopyZaloText(phone, applyCopiedState);
+            }
         }
     </script>
 }

@@ -13,6 +13,7 @@ namespace Bookstore2k9.Areas.Admin.Controllers;
 public class SettingsController : Controller
 {
     private const string ContactQrWebPrefix = "/images/contact/";
+    private const string FixedZaloQrWebPath = "/images/zalo-qr.png";
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"];
 
     private readonly AppDbContext _context;
@@ -50,7 +51,7 @@ public class SettingsController : Controller
         }
 
         var (zaloOk, nextZaloQr) = await ResolveQrImageAsync(
-            setting?.ZaloQrImageUrl, zaloQrFile, model.RemoveZaloQr, "zalo-qr", "zaloQrFile");
+            setting?.ZaloQrImageUrl, zaloQrFile, model.RemoveZaloQr, "zalo-qr", "zaloQrFile", fixedWebPath: FixedZaloQrWebPath);
         var (fbOk, nextFbQr) = await ResolveQrImageAsync(
             setting?.FacebookQrImageUrl, fbQrFile, model.RemoveFacebookQr, "facebook-qr", "fbQrFile");
 
@@ -91,17 +92,21 @@ public class SettingsController : Controller
         IFormFile? uploadFile,
         bool removeRequested,
         string filePrefix,
-        string errorKey)
+        string errorKey,
+        string? fixedWebPath = null)
     {
         if (uploadFile != null && uploadFile.Length > 0)
         {
-            var savedUrl = await SaveContactQrAsync(uploadFile, filePrefix, errorKey);
+            var savedUrl = await SaveContactQrAsync(uploadFile, filePrefix, errorKey, fixedWebPath);
             if (savedUrl == null)
             {
                 return (false, existingUrl);
             }
 
-            TryDeleteLocalQrFile(existingUrl);
+            if (!string.Equals(existingUrl, savedUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                TryDeleteLocalQrFile(existingUrl);
+            }
             return (true, savedUrl);
         }
 
@@ -114,7 +119,7 @@ public class SettingsController : Controller
         return (true, existingUrl);
     }
 
-    private async Task<string?> SaveContactQrAsync(IFormFile file, string filePrefix, string errorKey)
+    private async Task<string?> SaveContactQrAsync(IFormFile file, string filePrefix, string errorKey, string? fixedWebPath = null)
     {
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (string.IsNullOrEmpty(ext) || !AllowedExtensions.Contains(ext))
@@ -135,14 +140,26 @@ public class SettingsController : Controller
 
         try
         {
+            if (!string.IsNullOrWhiteSpace(fixedWebPath))
+            {
+                var relativePath = fixedWebPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+                var fixedFullPath = Path.Combine(GetWebRootPath(), relativePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(fixedFullPath)!);
+
+                await using var stream = new FileStream(fixedFullPath, FileMode.Create);
+                await file.CopyToAsync(stream);
+
+                return fixedWebPath;
+            }
+
             var uploadFolder = Path.Combine(GetWebRootPath(), "images", "contact");
             Directory.CreateDirectory(uploadFolder);
 
             var fileName = $"{filePrefix}-{Guid.NewGuid():N}{ext}";
             var fullPath = Path.Combine(uploadFolder, fileName);
 
-            await using var stream = new FileStream(fullPath, FileMode.Create);
-            await file.CopyToAsync(stream);
+            await using var contactStream = new FileStream(fullPath, FileMode.Create);
+            await file.CopyToAsync(contactStream);
 
             return ContactQrWebPrefix + fileName;
         }
@@ -157,17 +174,26 @@ public class SettingsController : Controller
 
     private void TryDeleteLocalQrFile(string? webPath)
     {
-        if (string.IsNullOrWhiteSpace(webPath) ||
-            !webPath.StartsWith(ContactQrWebPrefix, StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(webPath))
         {
             return;
         }
 
-        var fileName = Path.GetFileName(webPath);
-        if (string.IsNullOrWhiteSpace(fileName)) return;
+        string? fullPath = null;
+        if (string.Equals(webPath, FixedZaloQrWebPath, StringComparison.OrdinalIgnoreCase))
+        {
+            fullPath = Path.Combine(GetWebRootPath(), "images", "zalo-qr.png");
+        }
+        else if (webPath.StartsWith(ContactQrWebPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            var fileName = Path.GetFileName(webPath);
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                fullPath = Path.Combine(GetWebRootPath(), "images", "contact", fileName);
+            }
+        }
 
-        var fullPath = Path.Combine(GetWebRootPath(), "images", "contact", fileName);
-        if (System.IO.File.Exists(fullPath))
+        if (fullPath != null && System.IO.File.Exists(fullPath))
         {
             try
             {

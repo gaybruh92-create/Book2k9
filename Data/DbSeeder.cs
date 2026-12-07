@@ -13,12 +13,13 @@ public static class DbSeeder
                 SiteName = "Bookstore",
                 Tagline = "Tủ Sách Luyện Thi & Kho Tài Liệu THPT Chuẩn GDPT 2018",
                 Description = "Nền tảng đồng hành cùng học sinh 2k9 chinh phục kỳ thi Tốt nghiệp THPT & Đánh giá năng lực. Cam kết sách chính hãng 100%, tặng kèm kho tài liệu PDF chọn lọc miễn phí.",
-                ContactTitle = "Liên hệ tư vấn 2k9",
-                Hotline = "0988.209.209",
-                ZaloUrl = "https://zalo.me/0988209209",
+                ContactTitle = "Liên hệ tư vấn THPT",
+                Hotline = "0981498710",
+                ZaloUrl = "https://zalo.me/0981498710",
+                ZaloQrImageUrl = "/images/zalo-qr.png",
                 FacebookUrl = "https://facebook.com/bookstore2k9",
                 FanpageUrl = "https://facebook.com/bookstore2k9",
-                Email = "hotro@bookstore2k9.vn",
+                Email = "hotro@bookstore.vn",
                 Address = "Số 18 Tạ Quang Bửu, Hai Bà Trưng, Hà Nội",
                 HeroTitle = "Bứt Phá Điểm Số THPT Cùng Tủ Sách & Tài Liệu 2k9",
                 HeroSubtitle = "Tổng hợp đầu sách luyện thi chất lượng nhất từ các thầy cô hàng đầu và kho đề thi thử, công thức PDF tải miễn phí mỗi ngày."
@@ -43,6 +44,22 @@ public static class DbSeeder
             if (string.IsNullOrWhiteSpace(existingSetting.FacebookUrl) && !string.IsNullOrWhiteSpace(existingSetting.FanpageUrl))
             {
                 existingSetting.FacebookUrl = existingSetting.FanpageUrl;
+                dirty = true;
+            }
+            if (string.IsNullOrWhiteSpace(existingSetting.Hotline) || existingSetting.Hotline.Contains("0988", StringComparison.OrdinalIgnoreCase))
+            {
+                existingSetting.Hotline = "0981498710";
+                dirty = true;
+            }
+            if (string.IsNullOrWhiteSpace(existingSetting.ZaloUrl) || existingSetting.ZaloUrl.Contains("0988209209", StringComparison.OrdinalIgnoreCase))
+            {
+                existingSetting.ZaloUrl = "https://zalo.me/0981498710";
+                dirty = true;
+            }
+            if (string.IsNullOrWhiteSpace(existingSetting.Email) ||
+                string.Equals(existingSetting.Email.Trim(), "hotro@bookstore2k9.vn", StringComparison.OrdinalIgnoreCase))
+            {
+                existingSetting.Email = "hotro@bookstore.vn";
                 dirty = true;
             }
             if (dirty)
@@ -370,7 +387,7 @@ public static class DbSeeder
                         ImageUrl = "/images/usedbooks/used-toan.svg",
                         ExtraImages = "/images/usedbooks/page-toan-1.svg;/images/usedbooks/page-toan-2.svg",
                         Description = "Sách của anh chị 2k8 giữ rất kỹ, bọc bìa kiếng sạch sẽ, gáy nguyên vẹn, không gạch xóa bên trong. Tặng kèm tờ note công thức giải nhanh.",
-                        ContactLink = "https://zalo.me/0988209209",
+                        ContactLink = "https://zalo.me/0981498710",
                         RelatedBookId = allBooks.FirstOrDefault(b => b.Title.Contains("Tổng Ôn Toán"))?.Id,
                         IsSold = false,
                         CreatedAt = usedBaseDate.AddDays(1)
@@ -389,7 +406,7 @@ public static class DbSeeder
                         ImageUrl = "/images/usedbooks/used-vat-li.svg",
                         ExtraImages = "/images/usedbooks/page-vat-li-1.svg;/images/usedbooks/page-vat-li-2.svg",
                         Description = "Đã làm khoảng 6 đề đầu bằng bút chì dễ tẩy, 44 đề còn lại trắng tinh. Đầy đủ phần đáp án và giải thích chi tiết từng câu đồ thị.",
-                        ContactLink = "https://zalo.me/0988209209",
+                        ContactLink = "https://zalo.me/0981498710",
                         RelatedBookId = allBooks.FirstOrDefault(b => b.Title.Contains("Vật Lí"))?.Id,
                         IsSold = false,
                         CreatedAt = usedBaseDate.AddDays(2)
@@ -427,7 +444,7 @@ public static class DbSeeder
                         ImageUrl = "/images/usedbooks/used-lich-su.svg",
                         ExtraImages = "/images/usedbooks/page-lich-su-1.svg",
                         Description = "Sách in màu trực quan rất dễ thuộc, giá pass siêu tiết kiệm dưới 80k cho học sinh 2k9 ôn thi khối C00 hoặc tốt nghiệp.",
-                        ContactLink = "https://zalo.me/0988209209",
+                        ContactLink = "https://zalo.me/0981498710",
                         RelatedBookId = allBooks.FirstOrDefault(b => b.Title.Contains("Lịch Sử"))?.Id,
                         IsSold = false,
                         CreatedAt = usedBaseDate.AddDays(4)
@@ -446,7 +463,7 @@ public static class DbSeeder
                         ImageUrl = "/images/usedbooks/used-tieng-anh.svg",
                         ExtraImages = "/images/usedbooks/page-tieng-anh-1.svg",
                         Description = "Sách đã highlight gọn phần công thức ngữ pháp trọng tâm giúp ôn nhanh, phần bài tập thực hành vẫn sạch sẽ.",
-                        ContactLink = "https://zalo.me/0988209209",
+                        ContactLink = "https://zalo.me/0981498710",
                         RelatedBookId = allBooks.FirstOrDefault(b => b.Title.Contains("25 Chuyên Đề"))?.Id,
                         IsSold = true,
                         CreatedAt = usedBaseDate.AddDays(5)
@@ -531,7 +548,7 @@ public static class DbSeeder
                         ImageUrl = "/images/usedbooks/used-lich-su.svg",
                         ExtraImages = "/images/usedbooks/page-lich-su-1.svg",
                         Description = "Sách in màu trực quan rất dễ thuộc, giá pass siêu tiết kiệm dưới 80k cho học sinh 2k9 ôn thi khối C00 hoặc tốt nghiệp.",
-                        ContactLink = "https://zalo.me/0988209209",
+                        ContactLink = "https://zalo.me/0981498710",
                         RelatedBookId = allBooks.FirstOrDefault(b => b.Title.Contains("Lịch Sử"))?.Id,
                         IsSold = false,
                         CreatedAt = new DateTime(2026, 11, 24)
@@ -540,6 +557,19 @@ public static class DbSeeder
 
                 context.SaveChanges();
             }
+        }
+
+        // Cập nhật các bản ghi UsedBooks cũ còn lưu SĐT Zalo mặc định trước đây
+        var legacyUsedBooks = context.UsedBooks
+            .Where(u => u.ContactLink.Contains("0988209209") || u.ContactLink.Contains("0988.209.209"))
+            .ToList();
+        if (legacyUsedBooks.Any())
+        {
+            foreach (var ub in legacyUsedBooks)
+            {
+                ub.ContactLink = "https://zalo.me/0981498710";
+            }
+            context.SaveChanges();
         }
 
         // Bổ sung các trường đánh giá chuyên sâu cho dữ liệu sách đã tồn tại trước khi migrate
@@ -668,6 +698,53 @@ public static class DbSeeder
                 context.BookPreviewPages.AddRange(pages);
                 context.SaveChanges();
             }
+        }
+
+        // Đồng bộ lịch sử đặt giữ 24h cho các sách cũ đang được đánh dấu giữ chỗ trước khi có bảng UsedBookReservations
+        var now = DateTime.Now;
+        var reservedBooksWithoutHistory = context.UsedBooks
+            .Where(u => u.IsReserved && !u.IsSold && !context.UsedBookReservations.Any(r => r.UsedBookId == u.Id))
+            .ToList();
+
+        if (reservedBooksWithoutHistory.Any())
+        {
+            foreach (var ub in reservedBooksWithoutHistory)
+            {
+                var reservedAt = ub.ReservedAt ?? now;
+                var expiresAt = reservedAt.AddHours(24);
+                var isExpired = expiresAt <= now;
+
+                var parts = (ub.ReservedBy ?? string.Empty).Split(" - ", 2, StringSplitOptions.TrimEntries);
+                var customerName = parts.Length > 0 && !string.IsNullOrWhiteSpace(parts[0])
+                    ? parts[0]
+                    : "Khách đặt giữ";
+                var customerContact = parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1])
+                    ? parts[1]
+                    : "Chưa cập nhật";
+
+                if (customerName.Length > 70) customerName = customerName[..70];
+                if (customerContact.Length > 60) customerContact = customerContact[..60];
+
+                context.UsedBookReservations.Add(new UsedBookReservation
+                {
+                    UsedBookId = ub.Id,
+                    CustomerName = customerName,
+                    CustomerContact = customerContact,
+                    ReservedAt = reservedAt,
+                    ExpiresAt = expiresAt,
+                    Status = isExpired ? ReservationStatus.Expired : ReservationStatus.Active,
+                    EndedAt = isExpired ? expiresAt : null
+                });
+
+                if (isExpired)
+                {
+                    ub.IsReserved = false;
+                    ub.ReservedBy = null;
+                    ub.ReservedAt = null;
+                }
+            }
+
+            context.SaveChanges();
         }
     }
 }

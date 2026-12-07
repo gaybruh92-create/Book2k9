@@ -14,8 +14,10 @@ public class AppDbContext : DbContext
     public DbSet<BookPreviewPage> BookPreviewPages => Set<BookPreviewPage>();
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<UsedBook> UsedBooks => Set<UsedBook>();
+    public DbSet<UsedBookReservation> UsedBookReservations => Set<UsedBookReservation>();
     public DbSet<StudentUser> StudentUsers => Set<StudentUser>();
     public DbSet<SavedBook> SavedBooks => Set<SavedBook>();
+    public DbSet<SavedUsedBook> SavedUsedBooks => Set<SavedUsedBook>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -93,6 +95,38 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(sb => sb.BookId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SavedUsedBook>(entity =>
+        {
+            entity.HasIndex(su => new { su.StudentUserId, su.UsedBookId }).IsUnique();
+
+            entity.HasOne(su => su.StudentUser)
+                .WithMany(s => s.SavedUsedBooks)
+                .HasForeignKey(su => su.StudentUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(su => su.UsedBook)
+                .WithMany()
+                .HasForeignKey(su => su.UsedBookId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<UsedBookReservation>(entity =>
+        {
+            entity.HasIndex(r => new { r.UsedBookId, r.Status });
+            entity.HasIndex(r => new { r.Status, r.ExpiresAt });
+            entity.HasIndex(r => new { r.StudentUserId, r.ReservedAt });
+
+            entity.HasOne(r => r.UsedBook)
+                .WithMany(u => u.Reservations)
+                .HasForeignKey(r => r.UsedBookId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(r => r.StudentUser)
+                .WithMany(s => s.Reservations)
+                .HasForeignKey(r => r.StudentUserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

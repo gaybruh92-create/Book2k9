@@ -40,4 +40,6 @@ public class StudentUser
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public ICollection<SavedBook> SavedBooks { get; set; } = new List<SavedBook>();
+    public ICollection<SavedUsedBook> SavedUsedBooks { get; set; } = new List<SavedUsedBook>();
+    public ICollection<UsedBookReservation> Reservations { get; set; } = new List<UsedBookReservation>();
 }

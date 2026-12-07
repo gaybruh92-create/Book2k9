@@ -4,9 +4,16 @@
     var site = await SiteInfo.GetSettingsAsync();
     var categories = await SiteInfo.GetCategoriesAsync();
     var currentStudent = await StudentAuth.GetCurrentStudentAsync(Context);
-    var studentSavedIds = currentStudent != null
-        ? await StudentAuth.GetSavedBookIdsAsync(currentStudent.Id)
-        : new List<int>();
+    var studentSavedKeys = currentStudent != null
+        ? await StudentAuth.GetSavedItemKeysAsync(currentStudent.Id)
+        : new List<string>();
+    var studentSavedItems = currentStudent != null
+        ? await StudentAuth.GetUnifiedWishlistItemsAsync(currentStudent.Id)
+        : new List<Bookstore2k9.Models.ViewModels.WishlistItemDto>();
+    var wishlistJsonOpts = new System.Text.Json.JsonSerializerOptions
+    {
+        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+    };
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
@@ -178,7 +185,7 @@
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h6 class="text-white fw-bold mb-3">Môn học luyện thi 2k9</h6>
+                    <h6 class="text-white fw-bold mb-3">Môn học luyện thi THPT</h6>
                     <ul class="list-unstyled small d-grid gap-2">
                         @foreach (var cat in categories)
                         {
@@ -198,13 +205,13 @@
                         <li><a asp-area="" asp-controller="Books" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Tủ sách luyện thi</a></li>
                         <li><a asp-area="" asp-controller="Documents" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Kho tài liệu PDF</a></li>
                         <li><a asp-area="" asp-controller="UsedBooks" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Sách cũ Pass rẻ</a></li>
-                        <li><a asp-area="" asp-controller="Home" asp-action="About"><i class="bi bi-chevron-right me-1"></i>Lộ trình ôn thi 2k9</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="About"><i class="bi bi-chevron-right me-1"></i>Lộ trình ôn thi THPT</a></li>
                         <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-chevron-right me-1"></i>Khu vực Quản trị</a></li>
                     </ul>
                 </div>
 
                 @{
-                    var footerContactTitle = !string.IsNullOrWhiteSpace(site.ContactTitle) ? site.ContactTitle : "Hỗ trợ học sinh 2k9";
+                    var footerContactTitle = !string.IsNullOrWhiteSpace(site.ContactTitle) ? site.ContactTitle : "Hỗ trợ học sinh THPT";
                     var footerFacebookUrl = !string.IsNullOrWhiteSpace(site.FacebookUrl) ? site.FacebookUrl : site.FanpageUrl;
                     var hasQrImages = !string.IsNullOrWhiteSpace(site.ZaloQrImageUrl) || !string.IsNullOrWhiteSpace(site.FacebookQrImageUrl);
                 }
@@ -240,7 +247,7 @@
 
             <hr class="border-secondary border-opacity-25 my-4" />
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary gap-2">
-                <div>&copy; 2026 @site.SiteName - Đồng hành cùng sĩ tử 2k9 chinh phục kỳ thi THPT.</div>
+                <div>&copy; 2026 @site.SiteName - Đồng hành cùng học sinh THPT chinh phục kỳ thi.</div>
                 <div>Thiết kế chuẩn ASP.NET Core MVC &amp; Bootstrap 5</div>
             </div>
         </div>
@@ -267,12 +274,22 @@
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column">
-            <div id="savedBooksList" class="d-grid gap-3 flex-grow-1"></div>
-            <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center">
-                <small class="text-muted">Lưu tạm trên trình duyệt của bạn</small>
-                <button type="button" id="clearSavedBooksBtn" class="btn btn-outline-danger btn-sm">
-                    <i class="bi bi-trash me-1"></i>Xóa tất cả
-                </button>
+            <div id="savedBooksList" class="d-grid gap-3 flex-grow-1 align-content-start"></div>
+            <div class="pt-3 mt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <small class="text-muted">
+                    @(currentStudent != null ? "Đồng bộ trực tiếp với tài khoản học viên" : "Lưu tạm trên trình duyệt • Đăng nhập để đồng bộ")
+                </small>
+                <div class="d-flex gap-2">
+                    @if (currentStudent != null)
+                    {
+                        <a asp-area="" asp-controller="Account" asp-action="SavedBooks" class="btn btn-primary btn-sm rounded-pill px-3">
+                            Xem tủ sách
+                        </a>
+                    }
+                    <button type="button" id="clearSavedBooksBtn" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i>Xóa tất cả
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -338,7 +355,8 @@
     <script>
         window.BS2K9_STUDENT = {
             isAuthenticated: @(currentStudent != null ? "true" : "false"),
-            savedIds: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(studentSavedIds))
+            savedKeys: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(studentSavedKeys)),
+            savedItems: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(studentSavedItems, wishlistJsonOpts))
         };
     </script>
     <script src="~/js/site.js" asp-append-version="true"></script>

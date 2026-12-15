@@ -28,6 +28,8 @@ var authBuilder = builder.Services.AddAuthentication(options =>
         options.LogoutPath = "/Admin/Account/Logout";
         options.AccessDeniedPath = "/Admin/Account/Login";
         options.Cookie.Name = "Bookstore2k9.AdminAuth";
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
     })
@@ -37,12 +39,16 @@ var authBuilder = builder.Services.AddAuthentication(options =>
         options.LogoutPath = "/Account/Logout";
         options.AccessDeniedPath = "/Account/Login";
         options.Cookie.Name = "Bookstore2k9.StudentAuth";
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
         options.SlidingExpiration = true;
     })
     .AddCookie(AuthSchemes.ExternalCookie, options =>
     {
         options.Cookie.Name = "Bookstore2k9.ExternalTemp";
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
     });
 
@@ -55,6 +61,8 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         options.SignInScheme = AuthSchemes.ExternalCookie;
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
+        options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+        options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ClaimActions.MapJsonKey("picture", "picture");
         options.Events.OnRemoteFailure = context =>
         {
@@ -66,40 +74,19 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
     });
 }
 
-var fbAppId = builder.Configuration["Authentication:Facebook:AppId"]?.Trim();
-var fbAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"]?.Trim();
-if (!string.IsNullOrWhiteSpace(fbAppId) && !string.IsNullOrWhiteSpace(fbAppSecret))
+// Chỉ bật Google OAuth và đăng nhập Email/Mật khẩu cho học viên.
+
+builder.Services.ConfigureApplicationCookie(options =>
 {
-    authBuilder.AddFacebook(options =>
-    {
-        options.SignInScheme = AuthSchemes.ExternalCookie;
-        options.AppId = fbAppId;
-        options.AppSecret = fbAppSecret;
-        options.CallbackPath = "/signin-facebook";
-        options.Fields.Add("picture");
-        options.Events.OnCreatingTicket = context =>
-        {
-            if (context.User.TryGetProperty("picture", out var pictureObj) &&
-                pictureObj.TryGetProperty("data", out var pictureData) &&
-                pictureData.TryGetProperty("url", out var urlProp))
-            {
-                var picUrl = urlProp.GetString();
-                if (!string.IsNullOrWhiteSpace(picUrl))
-                {
-                    context.Identity?.AddClaim(new System.Security.Claims.Claim("picture", picUrl));
-                }
-            }
-            return Task.CompletedTask;
-        };
-        options.Events.OnRemoteFailure = context =>
-        {
-            var reason = context.Failure?.Message ?? "Đăng nhập Facebook đã bị hủy hoặc thất bại.";
-            context.Response.Redirect("/Account/ExternalLoginCallback?remoteError=" + Uri.EscapeDataString(reason));
-            context.HandleResponse();
-            return Task.CompletedTask;
-        };
-    });
-}
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+
+builder.Services.Configure<CookiePolicyOptions>(options =>
+{
+    options.MinimumSameSitePolicy = SameSiteMode.Lax;
+    options.Secure = CookieSecurePolicy.SameAsRequest;
+});
 
 builder.Services.AddAuthorization();
 
@@ -134,6 +121,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
+app.UseCookiePolicy();
 app.UseAuthentication();
 app.UseAuthorization();
 

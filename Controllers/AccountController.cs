@@ -69,7 +69,7 @@ public class AccountController : Controller
 
         if (user == null || string.IsNullOrEmpty(user.PasswordHash))
         {
-            ModelState.AddModelError(string.Empty, "Email chưa tồn tại hoặc tài khoản này đăng nhập bằng Google/Facebook.");
+            ModelState.AddModelError(string.Empty, "Email chưa tồn tại hoặc tài khoản này đăng nhập bằng Google.");
             return View("Login", pageVm);
         }
 
@@ -126,30 +126,20 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult ExternalLogin(string provider, string? returnUrl = null)
     {
-        var isGoogle = string.Equals(provider, "Google", StringComparison.OrdinalIgnoreCase);
-        var isFacebook = string.Equals(provider, "Facebook", StringComparison.OrdinalIgnoreCase);
-
-        if (!isGoogle && !isFacebook)
+        if (!string.Equals(provider, "Google", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest();
         }
 
-        if (isGoogle && !IsGoogleConfigured())
+        if (!IsGoogleConfigured())
         {
             TempData["Info"] = "Đăng nhập Google hiện chưa được cấu hình ClientId/ClientSecret trong appsettings.json (mục Authentication:Google). Bạn có thể điền key thật để bật hoặc đăng ký nhanh bằng Email ngay bên dưới!";
             return RedirectToAction(nameof(Login), new { returnUrl });
         }
 
-        if (isFacebook && !IsFacebookConfigured())
-        {
-            TempData["Info"] = "Đăng nhập Facebook hiện chưa được cấu hình AppId/AppSecret trong appsettings.json (mục Authentication:Facebook). Bạn có thể điền key thật để bật hoặc đăng ký nhanh bằng Email ngay bên dưới!";
-            return RedirectToAction(nameof(Login), new { returnUrl });
-        }
-
-        var schemeName = isGoogle ? "Google" : "Facebook";
         var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl });
         var properties = new AuthenticationProperties { RedirectUri = redirectUrl };
-        return Challenge(properties, schemeName);
+        return Challenge(properties, "Google");
     }
 
     [HttpGet]
@@ -199,14 +189,12 @@ public class AccountController : Controller
         string fullName,
         string? returnUrl = null)
     {
-        var isGoogle = string.Equals(provider, "Google", StringComparison.OrdinalIgnoreCase);
-        var isFacebook = string.Equals(provider, "Facebook", StringComparison.OrdinalIgnoreCase);
-        if (!isGoogle && !isFacebook)
+        if (!string.Equals(provider, "Google", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest();
         }
 
-        var normalizedProvider = isGoogle ? "Google" : "Facebook";
+        const string normalizedProvider = "Google";
         var normalizedEmail = (email ?? string.Empty).Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(normalizedEmail) ||
             !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(normalizedEmail))
@@ -223,8 +211,8 @@ public class AccountController : Controller
             displayName = displayName[..120];
         }
 
-        var defaultAvatar = isGoogle ? "/images/avatar-google.svg" : "/images/avatar-facebook.svg";
-        var providerId = $"quick-{normalizedProvider.ToLowerInvariant()}-{normalizedEmail}";
+        const string defaultAvatar = "/images/avatar-google.svg";
+        var providerId = $"quick-google-{normalizedEmail}";
 
         var user = await FindOrCreateSocialStudentAsync(
             normalizedProvider,
@@ -605,7 +593,7 @@ public class AccountController : Controller
             ActiveTab = string.Equals(tab, "register", StringComparison.OrdinalIgnoreCase) ? "register" : "login",
             ReturnUrl = returnUrl,
             GoogleConfigured = IsGoogleConfigured(),
-            FacebookConfigured = IsFacebookConfigured(),
+            FacebookConfigured = false,
             Login = new StudentLoginViewModel { ReturnUrl = returnUrl },
             Register = new StudentRegisterViewModel { ReturnUrl = returnUrl }
         };
@@ -614,10 +602,6 @@ public class AccountController : Controller
     private bool IsGoogleConfigured() =>
         !string.IsNullOrWhiteSpace(_configuration["Authentication:Google:ClientId"]) &&
         !string.IsNullOrWhiteSpace(_configuration["Authentication:Google:ClientSecret"]);
-
-    private bool IsFacebookConfigured() =>
-        !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppId"]) &&
-        !string.IsNullOrWhiteSpace(_configuration["Authentication:Facebook:AppSecret"]);
 
     private IActionResult RedirectToLocal(string? returnUrl)
     {

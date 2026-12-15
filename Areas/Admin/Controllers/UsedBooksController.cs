@@ -1,7 +1,6 @@
 using Bookstore2k9.Data;
 using Bookstore2k9.Models;
 using Bookstore2k9.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Bookstore2k9.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[AdminEmailAuthorize]
 public class UsedBooksController : Controller
 {
     private readonly AppDbContext _context;

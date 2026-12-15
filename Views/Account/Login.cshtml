@@ -37,7 +37,7 @@
 
                     <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-25 small mt-4">
                         <i class="bi bi-shield-check text-info me-1"></i>
-                        Đăng nhập nhanh 1 chạm bằng Google / Facebook hoặc đăng ký miễn phí chỉ trong 10 giây.
+                        Đăng nhập nhanh 1 chạm bằng Google hoặc đăng ký miễn phí chỉ trong 10 giây.
                     </div>
                 </div>
 
@@ -50,7 +50,7 @@
                         </div>
                     }
 
-                    <!-- 2 nút đăng nhập mạng xã hội -->
+                    <!-- Nút đăng nhập mạng xã hội -->
                     <div class="d-grid gap-2 mb-4">
                         @if (Model.GoogleConfigured)
                         {
@@ -70,27 +70,6 @@
                                     data-provider="Google">
                                 <i class="bi bi-google fs-5"></i>
                                 <span>Tiếp tục với Google</span>
-                            </button>
-                        }
-
-                        @if (Model.FacebookConfigured)
-                        {
-                            <form asp-action="ExternalLogin" method="post">
-                                <input type="hidden" name="provider" value="Facebook" />
-                                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-                                <button type="submit" class="btn btn-outline-primary w-100 py-2 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2">
-                                    <i class="bi bi-facebook fs-5"></i>
-                                    <span>Tiếp tục với Facebook</span>
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <button type="button"
-                                    class="btn btn-outline-primary w-100 py-2 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2 js-quick-social-btn"
-                                    data-provider="Facebook">
-                                <i class="bi bi-facebook fs-5"></i>
-                                <span>Tiếp tục với Facebook</span>
                             </button>
                         }
                     </div>
@@ -189,7 +168,7 @@
     </div>
 </div>
 
-<!-- Modal chọn / nhập tài khoản Google hoặc Facebook trên localhost -->
+<!-- Modal chọn / nhập tài khoản Google trên localhost -->
 <div class="modal fade" id="quickSocialModal" tabindex="-1" aria-labelledby="quickSocialModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -278,17 +257,6 @@
                     accounts: [
                         { name: 'Nguyễn Minh Anh', email: 'minhanh.thpt@gmail.com', initial: 'M', color: '#ea4335' },
                         { name: 'Lê Hoàng Nam', email: 'hoangnam.thpt@gmail.com', initial: 'H', color: '#4285f4' }
-                    ]
-                },
-                Facebook: {
-                    title: 'Đăng nhập bằng Facebook',
-                    iconClass: 'bi bi-facebook text-primary',
-                    circleClass: 'social-brand-circle is-facebook',
-                    submitClass: 'btn btn-primary w-100 py-2 rounded-pill fw-semibold',
-                    emailPlaceholder: 'hocvien@facebook.com',
-                    accounts: [
-                        { name: 'Nguyễn Minh Anh', email: 'minhanh.fb@facebook.com', initial: 'M', color: '#1877f2' },
-                        { name: 'Phạm Thảo Vy', email: 'thaovy.thpt@gmail.com', initial: 'T', color: '#0ea5e9' }
                     ]
                 }
             };

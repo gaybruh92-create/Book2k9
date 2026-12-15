@@ -2,14 +2,14 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Bookstore2k9.Data;
 using Bookstore2k9.Models;
-using Microsoft.AspNetCore.Authorization;
+using Bookstore2k9.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookstore2k9.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[AdminEmailAuthorize]
 public class CategoriesController : Controller
 {
     private readonly AppDbContext _context;

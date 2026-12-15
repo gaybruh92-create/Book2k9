@@ -1,13 +1,13 @@
 using Bookstore2k9.Areas.Admin.Models;
 using Bookstore2k9.Data;
-using Microsoft.AspNetCore.Authorization;
+using Bookstore2k9.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookstore2k9.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[AdminEmailAuthorize]
 public class DashboardController : Controller
 {
     private readonly AppDbContext _context;
